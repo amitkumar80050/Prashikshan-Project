@@ -1,0 +1,10 @@
+{
+  "env": { "node": true, "es2021": true, "jest": true },
+  "extends": ["airbnb-base"],
+  "parserOptions": { "ecmaVersion": 2021, "sourceType": "script" },
+  "rules": {
+    "no-console": ["warn", { "allow": ["error"] }],
+    "consistent-return": "off",
+    "camelcase": "off"
+  }
+}

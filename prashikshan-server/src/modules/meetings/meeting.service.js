@@ -1,0 +1,72 @@
+const Meeting = require('../../models/Meeting');
+const ApiError = require('../../shared/ApiError');
+const notificationService = require('../notifications/notification.service');
+const User = require('../../models/User');
+
+exports.schedule = async (hostId, { title, participantIds = [], scheduledAt, durationMinutes, notes }) => {
+  const meeting = await Meeting.create({
+    title,
+    host: hostId,
+    participants: participantIds,
+    scheduledAt,
+    durationMinutes,
+    notes,
+  });
+
+  const participants = await User.find({ _id: { $in: participantIds } });
+  await Promise.all(
+    participants.map((p) =>
+      notificationService.create({
+        recipient: p._id,
+        type: 'meeting_invite',
+        title: `Meeting invite: ${title}`,
+        body: `Scheduled for ${new Date(scheduledAt).toLocaleString()}`,
+        link: `/meetings/${meeting._id}`,
+        sendEmailToo: true,
+        recipientEmail: p.email,
+        recipientName: p.firstName,
+      })
+    )
+  );
+
+  return meeting;
+};
+
+exports.listMine = async (userId) => {
+  return Meeting.find({ $or: [{ host: userId }, { participants: userId }] })
+    .populate('host', 'firstName lastName')
+    .populate('participants', 'firstName lastName')
+    .sort({ scheduledAt: -1 });
+};
+
+exports.getById = async (id, userId) => {
+  const meeting = await Meeting.findOne({ _id: id, $or: [{ host: userId }, { participants: userId }] })
+    .populate('host', 'firstName lastName')
+    .populate('participants', 'firstName lastName');
+  if (!meeting) throw ApiError.notFound('Meeting not found');
+  return meeting;
+};
+
+exports.cancel = async (id, userId) => {
+  const meeting = await Meeting.findOne({ _id: id, host: userId });
+  if (!meeting) throw ApiError.notFound('Meeting not found or you are not the host');
+  meeting.status = 'cancelled';
+  await meeting.save();
+  return meeting;
+};
+
+exports.markOngoing = async (id, userId) => {
+  const meeting = await Meeting.findOne({ _id: id, host: userId });
+  if (!meeting) throw ApiError.notFound('Meeting not found or you are not the host');
+  meeting.status = 'ongoing';
+  await meeting.save();
+  return meeting;
+};
+
+exports.markCompleted = async (id, userId) => {
+  const meeting = await Meeting.findOne({ _id: id, host: userId });
+  if (!meeting) throw ApiError.notFound('Meeting not found or you are not the host');
+  meeting.status = 'completed';
+  await meeting.save();
+  return meeting;
+};
