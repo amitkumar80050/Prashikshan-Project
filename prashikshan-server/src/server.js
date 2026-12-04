@@ -8,6 +8,8 @@ const initSockets = require('./sockets');
 
 async function bootstrap() {
   await connectDB();
+  require('./jobs/mentorshipReminders')();
+  require('./jobs/trainingReminders')();
 
   const server = http.createServer(app);
   const io = new Server(server, {
@@ -38,5 +40,4 @@ async function bootstrap() {
     server.close(() => process.exit(1));
   });
 }
-
 bootstrap();

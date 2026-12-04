@@ -1,4 +1,4 @@
-﻿import { baseApi } from '../../app/api/baseApi';
+import { baseApi } from '../../app/api/baseApi';
 
 export const internshipsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -121,6 +121,32 @@ export const internshipsApi = baseApi.injectEndpoints({
       query: (applicationId) => `/internships/applications/${applicationId}/timeline`,
     }),
 
+    listSavedInternships: builder.query({
+      query: () => '/students/me/saved-internships',
+      providesTags: ['SavedInternships'],
+    }),
+    saveInternship: builder.mutation({
+      query: (internshipId) => ({ url: `/students/me/saved-internships/${internshipId}`, method: 'POST' }),
+      invalidatesTags: ['SavedInternships'],
+    }),
+    unsaveInternship: builder.mutation({
+      query: (internshipId) => ({ url: `/students/me/saved-internships/${internshipId}`, method: 'DELETE' }),
+      invalidatesTags: ['SavedInternships'],
+    }),
+
+    listTrackingTasks: builder.query({
+      query: (applicationId) => `/internships/applications/${applicationId}/tasks`,
+      providesTags: (r, e, applicationId) => [{ type: 'TrackingTasks', id: applicationId }],
+    }),
+    addTrackingTask: builder.mutation({
+      query: ({ applicationId, ...body }) => ({ url: `/internships/applications/${applicationId}/tasks`, method: 'POST', body }),
+      invalidatesTags: (r, e, { applicationId }) => [{ type: 'TrackingTasks', id: applicationId }],
+    }),
+    updateTrackingTask: builder.mutation({
+      query: ({ applicationId, taskId, ...body }) => ({ url: `/internships/applications/${applicationId}/tasks/${taskId}`, method: 'PATCH', body }),
+      invalidatesTags: (r, e, { applicationId }) => [{ type: 'TrackingTasks', id: applicationId }],
+    }),
+
     submitCompanyFeedback: builder.mutation({
       query: ({ applicationId, ...body }) => ({ url: `/internships/applications/${applicationId}/feedback`, method: 'POST', body }),
       invalidatesTags: ['PostingApplications'],
@@ -160,6 +186,12 @@ export const {
   useSubmitMentorEvaluationMutation,
   useGetEvaluationQuery,
   useGetTimelineQuery,
+  useListSavedInternshipsQuery,
+  useSaveInternshipMutation,
+  useUnsaveInternshipMutation,
+  useListTrackingTasksQuery,
+  useAddTrackingTaskMutation,
+  useUpdateTrackingTaskMutation,
   useMarkAttendanceMutation,
   useSubmitCompanyFeedbackMutation,
   useCompleteInternshipMutation,

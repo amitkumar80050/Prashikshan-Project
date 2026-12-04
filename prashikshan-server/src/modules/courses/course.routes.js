@@ -37,6 +37,6 @@ router.post(
   courseController.markVideoWatched
 );
 
-router.post('/:courseId/enroll-batch', authorize('trainer', 'college_admin'), courseController.enrollBatch);
+router.post('/:courseId/enroll-batch', authorize('trainer'), courseController.enrollBatch);
 
 module.exports = router;

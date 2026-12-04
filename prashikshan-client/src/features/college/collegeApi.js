@@ -12,6 +12,7 @@ export const collegeApi = baseApi.injectEndpoints({
     }),
     getCollegeDashboard: builder.query({
       query: (id) => `/colleges/${id}/dashboard`,
+      transformResponse: (response) => response.data || {},
       providesTags: ['CollegeDashboard'],
     }),
     getPlacementReport: builder.query({
@@ -21,15 +22,15 @@ export const collegeApi = baseApi.injectEndpoints({
     // Departments
     addDepartment: builder.mutation({
       query: ({ id, ...body }) => ({ url: `/colleges/${id}/departments`, method: 'POST', body }),
-      invalidatesTags: ['College'],
+      invalidatesTags: ['College', 'CollegeDashboard'],
     }),
     updateDepartment: builder.mutation({
       query: ({ id, deptId, ...body }) => ({ url: `/colleges/${id}/departments/${deptId}`, method: 'PATCH', body }),
-      invalidatesTags: ['College'],
+      invalidatesTags: ['College', 'CollegeDashboard'],
     }),
     removeDepartment: builder.mutation({
       query: ({ id, deptId }) => ({ url: `/colleges/${id}/departments/${deptId}`, method: 'DELETE' }),
-      invalidatesTags: ['College'],
+      invalidatesTags: ['College', 'CollegeDashboard'],
     }),
 
     // Faculty
@@ -39,11 +40,11 @@ export const collegeApi = baseApi.injectEndpoints({
     }),
     inviteFaculty: builder.mutation({
       query: ({ id, ...body }) => ({ url: `/colleges/${id}/faculty`, method: 'POST', body }),
-      invalidatesTags: ['Faculty'],
+      invalidatesTags: ['Faculty', 'CollegeDashboard'],
     }),
     removeFaculty: builder.mutation({
       query: ({ id, userId }) => ({ url: `/colleges/${id}/faculty/${userId}`, method: 'DELETE' }),
-      invalidatesTags: ['Faculty'],
+      invalidatesTags: ['Faculty', 'CollegeDashboard'],
     }),
 
     // Attendance
@@ -69,6 +70,13 @@ export const collegeApi = baseApi.injectEndpoints({
       query: ({ id, noticeId }) => ({ url: `/colleges/${id}/notices/${noticeId}`, method: 'DELETE' }),
       invalidatesTags: ['Notices'],
     }),
+
+    getCollegeCohortInsights: builder.mutation({
+      query: (id) => ({ url: `/ai/colleges/${id}/cohort-insights`, method: 'POST' }),
+    }),
+    getCollegeReportSummary: builder.mutation({
+      query: ({ id, ...body }) => ({ url: `/ai/colleges/${id}/report-summary`, method: 'POST', body }),
+    }),
   }),
 });
 
@@ -88,4 +96,6 @@ export const {
   useCreateNoticeMutation,
   useListNoticesQuery,
   useDeleteNoticeMutation,
+  useGetCollegeCohortInsightsMutation,
+  useGetCollegeReportSummaryMutation,
 } = collegeApi;

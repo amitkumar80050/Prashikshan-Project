@@ -1,6 +1,8 @@
 const catchAsync = require('../../shared/catchAsync');
 const { sendSuccess } = require('../../shared/apiResponse');
 const courseService = require('./course.service');
+const ApiError = require('../../shared/ApiError');
+const { getStudentProfileId } = require('../../utils/studentProfile');
 
 exports.createCourse = catchAsync(async (req, res) => {
   const course = await courseService.createCourse(req.user.id, req.body);
@@ -14,7 +16,7 @@ exports.listCourses = catchAsync(async (req, res) => {
 });
 
 exports.getCourse = catchAsync(async (req, res) => {
-  const course = await courseService.getCourseById(req.params.courseId);
+  const course = await courseService.getCourseById(req.params.courseId, req.user);
   sendSuccess(res, { message: 'Course details', data: course });
 });
 
@@ -39,8 +41,9 @@ exports.addVideo = catchAsync(async (req, res) => {
 });
 
 exports.markVideoWatched = catchAsync(async (req, res) => {
+  const studentId = await getStudentProfileId(req.user._id);
   const progress = await courseService.markVideoWatched(
-    req.user.studentProfileId,
+    studentId,
     req.params.courseId,
     req.params.videoId,
     req.body.batchId
@@ -49,6 +52,10 @@ exports.markVideoWatched = catchAsync(async (req, res) => {
 });
 
 exports.enrollBatch = catchAsync(async (req, res) => {
-  const course = await courseService.enrollBatchInCourse(req.params.courseId, req.body.batchId);
-  sendSuccess(res, { message: 'Batch enrolled in course', data: course });
+  const course = await courseService.getCourseById(req.params.courseId, req.user);
+  if (course.trainerId._id.toString() !== req.user.id.toString()) {
+    throw ApiError.forbidden('You can only enroll batches in your own courses');
+  }
+  const updatedCourse = await courseService.enrollBatchInCourse(req.params.courseId, req.body.batchId);
+  sendSuccess(res, { message: 'Batch enrolled in course', data: updatedCourse });
 });

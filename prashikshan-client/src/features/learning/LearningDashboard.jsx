@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
 import { BookOpen, Clock, CheckCircle } from 'lucide-react';
 import DashboardCard from '../../components/DashboardCard';
-import { useGetStudentDashboardQuery } from './learningApi';
+import { useGetStudentLearningDashboardQuery } from './learningApi';
 
 export default function LearningDashboard() {
-  const { data, isLoading } = useGetStudentDashboardQuery();
+  const { data, isLoading } = useGetStudentLearningDashboardQuery();
 
   if (isLoading) return <p className="text-ink-500">Loading your learning dashboard…</p>;
   if (!data) return null;

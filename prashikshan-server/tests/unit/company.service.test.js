@@ -35,6 +35,19 @@ describe('company.service', () => {
         )
       ).rejects.toThrow(ApiError);
     });
+
+    it('rejects a second company membership for the same owner', async () => {
+      const { user, company } = await createCompanyWithHR();
+
+      await expect(
+        companyService.createCompany(
+          { name: 'Second Company', registrationNumber: 'REG-SECOND-001' },
+          { id: user._id, role: user.role }
+        )
+      ).rejects.toThrow(ApiError);
+      expect(await require('../../src/models/Company').countDocuments()).toBe(1);
+      expect(String(user.company)).toBe(String(company._id));
+    });
   });
 
   describe('getMyCompany', () => {
@@ -83,6 +96,15 @@ describe('company.service', () => {
 
       const list = await companyService.getHRList(user._id);
       expect(list.length).toBe(2); // original admin_hr + newly added recruiter
+    });
+
+    it('rejects duplicate HR membership records', async () => {
+      const { user } = await createCompanyWithHR();
+      const { user: newHrUser } = await createUser({ role: 'company_hr' });
+      const details = { user: newHrUser._id, designation: 'Recruiter', role: 'recruiter' };
+
+      await companyService.addHR(user._id, details);
+      await expect(companyService.addHR(user._id, details)).rejects.toThrow(ApiError);
     });
   });
 });

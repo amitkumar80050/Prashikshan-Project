@@ -99,12 +99,10 @@ export default function CourseDetailPage() {
               </div>
               <div className="space-y-2">
                 {courseModule.videos.map((video) => (
-                  <div key={video._id} className="flex items-center gap-2 text-sm text-ink-700">
-                    <PlayCircle size={16} className="text-ink-300" />
-                    {video.title}
-                    {video.durationSec ? (
-                      <span className="text-ink-300">· {Math.round(video.durationSec / 60)} min</span>
-                    ) : null}
+                  <div key={video._id} className="flex flex-wrap items-center gap-2 text-sm text-ink-700 dark:text-ink-300">
+                    <PlayCircle size={16} className="text-ink-400" />
+                    {video.url ? <a href={video.url} target="_blank" rel="noreferrer" className="underline">{video.title}</a> : video.title}
+                    {video.durationSec ? <span className="text-ink-400">· {Math.round(video.durationSec / 60)} min</span> : null}
                   </div>
                 ))}
                 {courseModule.videos.length === 0 && <p className="text-sm text-ink-300">No videos yet.</p>}

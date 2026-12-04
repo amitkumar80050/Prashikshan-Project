@@ -16,8 +16,8 @@ router.post(
   validate,
   batchAttendanceController.markAttendance
 );
-router.get('/:batchId', batchAttendanceController.listForBatch);
-router.get('/:batchId/by-date', batchAttendanceController.getForDate); // ?date=YYYY-MM-DD
-router.get('/:batchId/students/:studentId/summary', batchAttendanceController.getStudentSummary);
+router.get('/:batchId', authorize('trainer'), batchAttendanceController.listForBatch);
+router.get('/:batchId/by-date', authorize('trainer'), batchAttendanceController.getForDate); // ?date=YYYY-MM-DD
+router.get('/:batchId/students/:studentId/summary', authorize('trainer', 'student'), batchAttendanceController.getStudentSummary);
 
 module.exports = router;

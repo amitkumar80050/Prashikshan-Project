@@ -1,24 +1,28 @@
 
 
 import { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useGetAssessmentsForCourseQuery, useCreateAssessmentMutation, useGetAssessmentSubmissionsQuery } from './trainerApi';
 import Button from '../../components/Button';
 import Modal from '../../components/Modal';
+import AssessmentCard from './AssessmentCard';
 
 function emptyQuestion() {
   return { text: '', options: ['', ''], correctOptionIndex: 0, marks: 1 };
 }
 
 export default function CourseAssessments({ courseId }) {
-  const { data: assessments = [], isLoading } = useGetAssessmentsForCourseQuery(courseId);
+  const { data: assessments = [], isLoading, isError, error } = useGetAssessmentsForCourseQuery(courseId);
   const [createAssessment, { isLoading: isCreating }] = useCreateAssessmentMutation();
 
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [passingScore, setPassingScore] = useState(40);
+  const [durationMinutes, setDurationMinutes] = useState(30);
+  const [maxAttempts, setMaxAttempts] = useState(3);
   const [questions, setQuestions] = useState([emptyQuestion()]);
   const [viewingSubmissionsFor, setViewingSubmissionsFor] = useState(null);
+  const [formError, setFormError] = useState('');
 
   const updateQuestion = (index, field, value) => {
     setQuestions((prev) => prev.map((q, i) => (i === index ? { ...q, [field]: value } : q)));
@@ -31,10 +35,28 @@ export default function CourseAssessments({ courseId }) {
 
   const handleCreate = async (e) => {
     e.preventDefault();
-    await createAssessment({ courseId, title, passingScore: Number(passingScore), questions }).unwrap();
-    setOpen(false);
-    setTitle('');
-    setQuestions([emptyQuestion()]);
+    setFormError('');
+    try {
+      await createAssessment({
+        courseId,
+        title,
+        passingScore: Number(passingScore),
+        durationMinutes: Number(durationMinutes),
+        maxAttempts: Number(maxAttempts),
+        questions: questions.map((question) => ({
+          ...question,
+          options: question.options.map((option) => option.trim()),
+          text: question.text.trim(),
+          marks: Number(question.marks) || 1,
+        })),
+        status: 'published',
+      }).unwrap();
+      setOpen(false);
+      setTitle('');
+      setQuestions([emptyQuestion()]);
+    } catch (requestError) {
+      setFormError(requestError?.data?.message || 'Assessment could not be created.');
+    }
   };
 
   return (
@@ -45,22 +67,13 @@ export default function CourseAssessments({ courseId }) {
         </Button>
       </div>
 
+      {isError && <p role="alert" className="mb-3 text-sm text-red-600">{error?.data?.message || 'Could not load assessments.'}</p>}
       {isLoading ? (
         <p className="text-ink-500">Loading assessments…</p>
       ) : (
         <div className="space-y-3">
-          {assessments.map((a) => (
-            <div key={a._id} className="flex items-center justify-between rounded-card border border-ink-100 bg-paper p-4 shadow-card">
-              <div>
-                <p className="font-medium text-ink-900">{a.title}</p>
-                <p className="text-sm text-ink-500">
-                  {a.questions.length} question(s) · passing score {a.passingScore}%
-                </p>
-              </div>
-              <Button variant="outline" onClick={() => setViewingSubmissionsFor(a._id)}>
-                View submissions
-              </Button>
-            </div>
+          {assessments.map((assessment) => (
+            <AssessmentCard key={assessment._id} assessment={assessment} onViewSubmissions={setViewingSubmissionsFor} />
           ))}
           {assessments.length === 0 && <p className="text-ink-500">No assessments yet for this course.</p>}
         </div>
@@ -75,6 +88,18 @@ export default function CourseAssessments({ courseId }) {
             required
             className="w-full rounded-card border border-ink-100 px-3 py-2 text-sm outline-none focus:border-ink-500"
           />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="text-sm text-ink-600">
+              Duration (minutes)
+              <input type="number" min="1" max="720" value={durationMinutes} onChange={(e) => setDurationMinutes(e.target.value)}
+                className="mt-1 w-full rounded-card border border-ink-100 px-3 py-2 text-sm outline-none focus:border-ink-500" />
+            </label>
+            <label className="text-sm text-ink-600">
+              Maximum attempts
+              <input type="number" min="1" max="20" value={maxAttempts} onChange={(e) => setMaxAttempts(e.target.value)}
+                className="mt-1 w-full rounded-card border border-ink-100 px-3 py-2 text-sm outline-none focus:border-ink-500" />
+            </label>
+          </div>
           <input
             type="number"
             value={passingScore}
@@ -127,6 +152,7 @@ export default function CourseAssessments({ courseId }) {
             + Add question
           </button>
 
+          {formError && <p role="alert" className="text-sm text-red-600">{formError}</p>}
           <Button type="submit" variant="accent" className="w-full" disabled={isCreating}>
             {isCreating ? 'Creating…' : 'Create assessment'}
           </Button>
@@ -150,7 +176,9 @@ function AssessmentSubmissionsList({ assessmentId }) {
     <div className="max-h-96 space-y-2 overflow-y-auto">
       {submissions.map((s) => (
         <div key={s._id} className="flex items-center justify-between rounded-card border border-ink-100 p-3 text-sm">
-          <span>{s.studentId?.rollNumber || s.studentId}</span>
+          <span>
+            {[s.studentId?.user?.firstName, s.studentId?.user?.lastName].filter(Boolean).join(' ') || s.studentId?.enrollmentNumber || 'Student'}
+          </span>
           <span className={s.passed ? 'text-teal-600' : 'text-red-600'}>
             {s.score}% {s.passed ? '(Passed)' : '(Failed)'}
           </span>

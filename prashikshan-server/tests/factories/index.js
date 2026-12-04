@@ -5,7 +5,7 @@ const Company = require('../../src/models/Company');
 const HR = require('../../src/models/HR');
 
 let counter = 0;
-const uniqueEmail = (prefix) => `${prefix}${++counter}@test.com`;
+const uniqueEmail = (prefix) => `${prefix}_${Date.now()}_${Math.floor(Math.random() * 100000)}_${++counter}@test.com`;
 const uniqueRegNumber = () => `REG-${Date.now()}-${++counter}`;
 
 exports.createUser = async (overrides = {}) => {
@@ -29,7 +29,7 @@ exports.createStudent = async (userOverrides = {}, studentOverrides = {}) => {
     branch: 'CSE',
     cgpa: 8.5,
     passingYear: 2026,
-    skills: ['javascript', 'react'],
+    skills: [{ name: 'javascript' }, { name: 'react' }],
     ...studentOverrides,
   });
   return { user, student };

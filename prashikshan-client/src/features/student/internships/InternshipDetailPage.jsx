@@ -7,9 +7,10 @@ import BookmarkButton from '../../../components/ui/BookmarkButton';
 import { SkeletonText } from '../../../components/ui/Skeleton';
 
 export default function InternshipDetailPage() {
-  const { id } = useParams();
+  const { id, internshipId } = useParams();
+  const internshipKey = id || internshipId;
   const navigate = useNavigate();
-  const { data, isLoading } = useGetInternshipQuery(id);
+  const { data, isLoading } = useGetInternshipQuery(internshipKey, { skip: !internshipKey });
   const [applyToInternship, { isLoading: applying, error }] = useApplyToInternshipMutation();
   const [coverNote, setCoverNote] = useState('');
   const [applied, setApplied] = useState(false);
@@ -21,7 +22,7 @@ export default function InternshipDetailPage() {
 
   const handleApply = async () => {
     try {
-      await applyToInternship({ id, coverNote }).unwrap();
+      await applyToInternship({ id: internshipKey, coverNote }).unwrap();
       setApplied(true);
     } catch {
       // error surfaced below via RTK Query error state

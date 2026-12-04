@@ -3,7 +3,7 @@ const { sendSuccess } = require('../../shared/apiResponse');
 const learningDashboardService = require('./learningDashboard.service');
 
 exports.studentDashboard = catchAsync(async (req, res) => {
-  const dashboard = await learningDashboardService.getStudentDashboard(req.user.studentProfileId);
+  const dashboard = await learningDashboardService.getStudentDashboard(req.user._id);
   sendSuccess(res, { message: 'Student learning dashboard', data: dashboard });
 });
 

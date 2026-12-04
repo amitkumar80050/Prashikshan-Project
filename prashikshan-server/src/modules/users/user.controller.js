@@ -66,3 +66,8 @@ exports.updateMySettings = catchAsync(async (req, res) => {
   const user = await userService.updateSettings(req.user._id, req.body);
   sendSuccess(res, { message: 'Settings updated', data: user.settings });
 });
+
+exports.changePassword = catchAsync(async (req, res) => {
+  await userService.changePassword(req.user._id, req.body);
+  sendSuccess(res, { message: 'Password updated successfully' });
+});

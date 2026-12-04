@@ -27,9 +27,34 @@ exports.removeEducation = catchAsync(async (req, res) => {
   sendSuccess(res, { message: 'Education removed', data: student });
 });
 
+exports.addExperience = catchAsync(async (req, res) => {
+  const student = await studentService.addExperience(req.user._id, req.body);
+  sendSuccess(res, { statusCode: 201, message: 'Experience added', data: student });
+});
+
+exports.updateExperience = catchAsync(async (req, res) => {
+  const student = await studentService.updateExperience(req.user._id, req.params.experienceId, req.body);
+  sendSuccess(res, { message: 'Experience updated', data: student });
+});
+
+exports.removeExperience = catchAsync(async (req, res) => {
+  const student = await studentService.removeExperience(req.user._id, req.params.experienceId);
+  sendSuccess(res, { message: 'Experience removed', data: student });
+});
+
+exports.updateCareerGoal = catchAsync(async (req, res) => {
+  const student = await studentService.updateCareerGoal(req.user._id, req.body);
+  sendSuccess(res, { message: 'Career goal saved', data: student });
+});
+
 exports.addSkill = catchAsync(async (req, res) => {
   const student = await studentService.addSkill(req.user._id, req.body);
   sendSuccess(res, { statusCode: 201, message: 'Skill added', data: student });
+});
+
+exports.updateSkill = catchAsync(async (req, res) => {
+  const student = await studentService.updateSkill(req.user._id, req.params.skillId, req.body);
+  sendSuccess(res, { message: 'Skill updated', data: student });
 });
 
 exports.removeSkill = catchAsync(async (req, res) => {
@@ -47,9 +72,47 @@ exports.removeAchievement = catchAsync(async (req, res) => {
   sendSuccess(res, { message: 'Achievement removed', data: student });
 });
 
+exports.addCertification = catchAsync(async (req, res) => {
+  const student = await studentService.addCertification(req.user._id, req.body);
+  sendSuccess(res, { statusCode: 201, message: 'Certification added', data: student });
+});
+
+exports.updateCertification = catchAsync(async (req, res) => {
+  const student = await studentService.updateCertification(req.user._id, req.params.certificationId, req.body);
+  sendSuccess(res, { message: 'Certification updated', data: student });
+});
+
+exports.removeCertification = catchAsync(async (req, res) => {
+  const student = await studentService.removeCertification(req.user._id, req.params.certificationId);
+  sendSuccess(res, { message: 'Certification removed', data: student });
+});
+
 exports.uploadResume = catchAsync(async (req, res) => {
   const student = await studentService.uploadResume(req.user._id, req.file);
-  sendSuccess(res, { message: 'Resume uploaded', data: student });
+  const { resume } = student;
+  sendSuccess(res, {
+    message: 'Resume uploaded',
+    data: { resume: {
+      url: resume.url,
+      version: resume.version,
+      uploadedAt: resume.uploadedAt,
+      originalName: resume.originalName,
+      mimeType: resume.mimeType,
+    } },
+  });
+});
+
+exports.getResume = catchAsync(async (req, res) => {
+  const resume = await studentService.getResume(req.user._id);
+  if (resume.url) return res.redirect(resume.url);
+  res.set('Content-Type', resume.mimeType);
+  res.set('Content-Disposition', `attachment; filename="${resume.originalName.replace(/[\r\n\"]/g, '_')}"`);
+  return res.send(resume.data);
+});
+
+exports.deleteResume = catchAsync(async (req, res) => {
+  const student = await studentService.deleteResume(req.user._id);
+  sendSuccess(res, { message: 'Resume removed', data: student });
 });
 
 exports.updatePortfolioLinks = catchAsync(async (req, res) => {
@@ -60,6 +123,11 @@ exports.updatePortfolioLinks = catchAsync(async (req, res) => {
 exports.addProject = catchAsync(async (req, res) => {
   const student = await studentService.addProject(req.user._id, req.body);
   sendSuccess(res, { statusCode: 201, message: 'Project added', data: student });
+});
+
+exports.updateProject = catchAsync(async (req, res) => {
+  const student = await studentService.updateProject(req.user._id, req.params.projectId, req.body);
+  sendSuccess(res, { message: 'Project updated', data: student });
 });
 
 exports.removeProject = catchAsync(async (req, res) => {
@@ -85,4 +153,24 @@ exports.list = catchAsync(async (req, res) => {
 exports.getById = catchAsync(async (req, res) => {
   const student = await studentService.getStudentById(req.params.id);
   sendSuccess(res, { data: student });
+});
+
+exports.getSavedInternships = catchAsync(async (req, res) => {
+  const saved = await studentService.getSavedInternships(req.user._id);
+  sendSuccess(res, { data: saved });
+});
+
+exports.saveInternship = catchAsync(async (req, res) => {
+  const saved = await studentService.saveInternship(req.user._id, req.params.internshipId);
+  sendSuccess(res, { message: 'Internship saved', data: saved });
+});
+
+exports.unsaveInternship = catchAsync(async (req, res) => {
+  const saved = await studentService.unsaveInternship(req.user._id, req.params.internshipId);
+  sendSuccess(res, { message: 'Internship removed from saved', data: saved });
+});
+
+exports.updateStudentByAdmin = catchAsync(async (req, res) => {
+  const student = await studentService.updateStudentByAdmin(req.params.id, req.body);
+  sendSuccess(res, { message: 'Student record updated', data: student });
 });

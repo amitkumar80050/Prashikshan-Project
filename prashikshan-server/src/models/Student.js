@@ -46,6 +46,37 @@ const studentSchema = new mongoose.Schema(
       },
     ],
 
+    experience: [
+      {
+        title: { type: String, required: true, trim: true },
+        company: { type: String, required: true, trim: true },
+        employmentType: { type: String, enum: ['full_time', 'part_time', 'internship', 'contract', 'volunteer', 'other'], default: 'other' },
+        location: { type: String, trim: true },
+        startDate: { type: Date, required: true },
+        endDate: Date,
+        isCurrent: { type: Boolean, default: false },
+        description: { type: String, trim: true, maxlength: 2000 },
+      },
+    ],
+
+    certifications: [
+      {
+        name: { type: String, required: true, trim: true },
+        issuer: { type: String, required: true, trim: true },
+        issueDate: Date,
+        expirationDate: Date,
+        credentialId: { type: String, trim: true },
+        credentialUrl: { type: String, trim: true },
+      },
+    ],
+
+    careerGoal: {
+      targetRole: { type: String, trim: true, maxlength: 120 },
+      industry: { type: String, trim: true, maxlength: 120 },
+      targetDate: Date,
+      details: { type: String, trim: true, maxlength: 1000 },
+    },
+
     skills: [
       {
         name: { type: String, required: true, trim: true },
@@ -77,6 +108,9 @@ const studentSchema = new mongoose.Schema(
       publicId: String,
       version: { type: Number, default: 0 },
       uploadedAt: Date,
+      originalName: String,
+      mimeType: String,
+      data: { type: Buffer, select: false },
     },
 
     portfolio: {
@@ -96,12 +130,29 @@ const studentSchema = new mongoose.Schema(
           title: { type: String, required: true, trim: true },
           description: String,
           link: String,
+          repoUrl: String,
+          liveUrl: String,
+          createdAt: { type: Date, default: Date.now },
           techStack: [String],
         },
       ],
     },
 
+    placementStatus: {
+      type: String,
+      enum: ['unplaced', 'placed', 'interviewing', 'opted_out'],
+      default: 'unplaced',
+    },
+    companyPlaced: { type: String, trim: true },
+    packageLpa: { type: Number, default: 0 },
+    verificationStatus: {
+      type: String,
+      enum: ['pending', 'verified', 'flagged'],
+      default: 'verified',
+    },
+
     isActive: { type: Boolean, default: true },
+    savedInternships: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Internship' }],
   },
   { timestamps: true }
 );
@@ -114,13 +165,22 @@ studentSchema.methods.getProfileCompletion = function getProfileCompletion() {
     !!this.department,
     !!this.course,
     !!this.year,
+    !!this.careerGoal?.targetRole,
     this.education.length > 0,
     this.skills.length > 0,
+    this.experience.length > 0,
     !!this.resume?.url,
     !!this.portfolio?.socialLinks?.github || !!this.portfolio?.socialLinks?.linkedin,
   ];
   const filled = checks.filter(Boolean).length;
   return Math.round((filled / checks.length) * 100);
 };
+
+studentSchema.virtual('profileCompletion').get(function profileCompletion() {
+  return this.getProfileCompletion();
+});
+
+studentSchema.set('toJSON', { virtuals: true });
+studentSchema.set('toObject', { virtuals: true });
 
 module.exports = mongoose.models.Student || mongoose.model('Student', studentSchema);

@@ -1,4 +1,4 @@
-﻿const catchAsync = require('../../shared/catchAsync');
+const catchAsync = require('../../shared/catchAsync');
 const { sendSuccess } = require('../../shared/apiResponse');
 const internshipService = require('./internship.service');
 const applicationService = require('./application.service');
@@ -160,4 +160,20 @@ exports.getEvaluation = catchAsync(async (req, res) => {
 exports.getTimeline = catchAsync(async (req, res) => {
   const timeline = await applicationService.getTimeline(req.params.applicationId);
   sendSuccess(res, { data: timeline });
+});
+
+// --- Tracking Tasks ---
+exports.listTasks = catchAsync(async (req, res) => {
+  const tasks = await applicationService.listTasks(req.params.applicationId);
+  sendSuccess(res, { data: tasks });
+});
+
+exports.addTask = catchAsync(async (req, res) => {
+  const tasks = await applicationService.addTask(req.params.applicationId, req.user, req.body);
+  sendSuccess(res, { statusCode: 201, message: 'Task added', data: tasks });
+});
+
+exports.updateTask = catchAsync(async (req, res) => {
+  const tasks = await applicationService.updateTask(req.params.applicationId, req.params.taskId, req.body);
+  sendSuccess(res, { message: 'Task updated', data: tasks });
 });

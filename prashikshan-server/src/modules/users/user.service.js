@@ -146,3 +146,38 @@ exports.uploadAvatar = async (id, file, actor) => {
 
   return user.toSafeObject();
 };
+
+exports.changePassword = async (userId, { currentPassword, newPassword }) => {
+  if (!newPassword || newPassword.length < 8) {
+    throw ApiError.badRequest('New password must be at least 8 characters long');
+  }
+
+  const user = await User.findById(userId).select('+password');
+  if (!user) throw ApiError.notFound('User not found');
+
+  if (user.password) {
+    if (!currentPassword) {
+      throw ApiError.badRequest('Current password is required');
+    }
+    const isMatch = await user.comparePassword(currentPassword);
+    if (!isMatch) {
+      throw ApiError.badRequest('Current password is incorrect');
+    }
+  }
+
+  user.password = newPassword;
+  await user.save();
+
+  try {
+    const { passwordChangedEmailTemplate, sendEmail } = require('../../utils/email');
+    await sendEmail({
+      to: user.email,
+      subject: 'Your Prashikshan Account Password Has Been Updated',
+      html: passwordChangedEmailTemplate(user.firstName),
+    });
+  } catch (emailErr) {
+    // Non-blocking notification
+  }
+
+  return { success: true };
+};

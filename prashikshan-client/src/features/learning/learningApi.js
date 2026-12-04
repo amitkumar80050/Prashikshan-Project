@@ -3,7 +3,7 @@ import { baseApi } from '../../app/api/baseApi';
 export const learningApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     // --- Dashboard ---
-    getStudentDashboard: builder.query({
+    getStudentLearningDashboard: builder.query({
       query: () => '/learning-dashboard/student',
       transformResponse: (response) => response?.data ?? response ?? {},
     }),
@@ -64,7 +64,7 @@ export const learningApi = baseApi.injectEndpoints({
 });
 
 export const {
-  useGetStudentDashboardQuery,
+  useGetStudentLearningDashboardQuery,
   useGetCoursesQuery,
   useGetCourseQuery,
   useMarkVideoWatchedMutation,

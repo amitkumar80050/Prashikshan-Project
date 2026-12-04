@@ -1,4 +1,4 @@
-﻿const Internship = require('../../models/Internship');
+const Internship = require('../../models/Internship');
 const InternshipApplication = require('../../models/InternshipApplication');
 const DailyLog = require('../../models/DailyLog');
 const WeeklyReport = require('../../models/WeeklyReport');
@@ -352,4 +352,37 @@ exports.getTimeline = async (applicationId) => {
     .populate('timeline.changedBy', 'firstName lastName');
   if (!application) throw ApiError.notFound('Application not found');
   return application.timeline;
+};
+
+exports.listTasks = async (applicationId) => {
+  const application = await InternshipApplication.findById(applicationId).select('tasks');
+  if (!application) throw ApiError.notFound('Application not found');
+  return application.tasks || [];
+};
+
+exports.addTask = async (applicationId, user, payload) => {
+  const application = await InternshipApplication.findById(applicationId);
+  if (!application) throw ApiError.notFound('Application not found');
+  application.tasks.push({
+    title: String(payload.title || '').trim(),
+    description: String(payload.description || '').trim(),
+    status: payload.status || 'todo',
+    dueDate: payload.dueDate || undefined,
+    assignedByRole: user?.role || 'student',
+  });
+  await application.save();
+  return application.tasks;
+};
+
+exports.updateTask = async (applicationId, taskId, updates) => {
+  const application = await InternshipApplication.findById(applicationId);
+  if (!application) throw ApiError.notFound('Application not found');
+  const task = application.tasks.id(taskId);
+  if (!task) throw ApiError.notFound('Task not found');
+  if (updates.title !== undefined) task.title = String(updates.title).trim();
+  if (updates.description !== undefined) task.description = String(updates.description).trim();
+  if (updates.status !== undefined) task.status = updates.status;
+  if (updates.dueDate !== undefined) task.dueDate = updates.dueDate;
+  await application.save();
+  return application.tasks;
 };

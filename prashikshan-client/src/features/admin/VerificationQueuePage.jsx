@@ -1,117 +1,53 @@
-import { useState } from 'react';
 import {
   useGetPendingCollegesQuery,
   useVerifyCollegeMutation,
   useGetPendingCompaniesQuery,
   useVerifyCompanyMutation,
   useGetPendingMentorsQuery,
-  useApproveMentorMutation,
+  useReviewMentorMutation,
+  useGetPendingTrainersQuery,
+  useVerifyTrainerMutation,
 } from './adminApi';
-import Button from '../../components/Button';
-
-const TABS = ['Colleges', 'Companies', 'Mentors'];
+import VerificationPanel from './components/VerificationPanel';
+import AdminNav from './components/AdminNav';
 
 export default function VerificationQueuePage() {
-  const [activeTab, setActiveTab] = useState('Colleges');
+  const { data: colleges = [], isLoading: loadingColleges } = useGetPendingCollegesQuery();
+  const { data: companies = [], isLoading: loadingCompanies } = useGetPendingCompaniesQuery();
+  const { data: mentors = [], isLoading: loadingMentors } = useGetPendingMentorsQuery();
+  const { data: trainers = [], isLoading: loadingTrainers } = useGetPendingTrainersQuery();
+
+  const [verifyCollege] = useVerifyCollegeMutation();
+  const [verifyCompany] = useVerifyCompanyMutation();
+  const [reviewMentor] = useReviewMentorMutation();
+  const [verifyTrainer] = useVerifyTrainerMutation();
+
+  const isLoading = loadingColleges || loadingCompanies || loadingMentors || loadingTrainers;
 
   return (
-    <div>
-      <h1 className="mb-6 font-display text-2xl font-semibold text-ink-900">Verification Queue</h1>
+    <div className="space-y-6">
+      <AdminNav />
 
-      <div className="mb-6 flex gap-1 border-b border-ink-100">
-        {TABS.map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            onClick={() => setActiveTab(tab)}
-            className={`px-4 py-2 text-sm font-medium ${
-              activeTab === tab ? 'border-b-2 border-ink-900 text-ink-900' : 'text-ink-500'
-            }`}
-          >
-            {tab}
-          </button>
-        ))}
+      <div>
+        <h1 className="font-display text-2xl font-bold text-ink-900 dark:text-white">
+          Verification & Approvals Queue
+        </h1>
+        <p className="mt-1 text-sm text-ink-500 dark:text-ink-400">
+          Inspect, authenticate and approve institutional colleges, employer companies, industry mentors, and technical trainers.
+        </p>
       </div>
 
-      {activeTab === 'Colleges' && <CollegeQueue />}
-      {activeTab === 'Companies' && <CompanyQueue />}
-      {activeTab === 'Mentors' && <MentorQueue />}
-    </div>
-  );
-}
-
-function CollegeQueue() {
-  const { data: colleges = [], isLoading } = useGetPendingCollegesQuery();
-  const [verifyCollege] = useVerifyCollegeMutation();
-
-  if (isLoading) return <p className="text-ink-500">Loading…</p>;
-
-  return (
-    <div className="space-y-3">
-      {colleges.map((college) => (
-        <div key={college._id} className="flex items-center justify-between rounded-card border border-ink-100 bg-paper p-4 shadow-card">
-          <div>
-            <p className="font-medium text-ink-900">{college.name}</p>
-            <p className="text-sm text-ink-500">{college.code} · {college.address?.city || 'Location unavailable'}</p>
-          </div>
-          <div className="flex gap-2">
-            <Button variant="accent" onClick={() => verifyCollege({ collegeId: college._id, verificationStatus: 'verified' })}>
-              Approve
-            </Button>
-          </div>
-        </div>
-      ))}
-      {colleges.length === 0 && <p className="text-ink-500">No pending colleges.</p>}
-    </div>
-  );
-}
-
-function CompanyQueue() {
-  const { data: companies = [], isLoading } = useGetPendingCompaniesQuery();
-  const [verifyCompany] = useVerifyCompanyMutation();
-
-  if (isLoading) return <p className="text-ink-500">Loading…</p>;
-
-  return (
-    <div className="space-y-3">
-      {companies.map((company) => (
-        <div key={company._id} className="flex items-center justify-between rounded-card border border-ink-100 bg-paper p-4 shadow-card">
-          <div>
-            <p className="font-medium text-ink-900">{company.name}</p>
-            <p className="text-sm text-ink-500">{company.industry} · {company.size}</p>
-          </div>
-          <div className="flex gap-2">
-            <Button variant="accent" onClick={() => verifyCompany({ companyId: company._id, verificationStatus: 'verified' })}>
-              Approve
-            </Button>
-          </div>
-        </div>
-      ))}
-      {companies.length === 0 && <p className="text-ink-500">No pending companies.</p>}
-    </div>
-  );
-}
-
-function MentorQueue() {
-  const { data: mentors = [], isLoading } = useGetPendingMentorsQuery();
-  const [approveMentor] = useApproveMentorMutation();
-
-  if (isLoading) return <p className="text-ink-500">Loading…</p>;
-
-  return (
-    <div className="space-y-3">
-      {mentors.map((user) => (
-        <div key={user._id} className="flex items-center justify-between rounded-card border border-ink-100 bg-paper p-4 shadow-card">
-          <div>
-            <p className="font-medium text-ink-900">{user.firstName} {user.lastName || ''}</p>
-            <p className="text-sm text-ink-500">{user.email}</p>
-          </div>
-          <Button variant="accent" onClick={() => approveMentor(user._id)}>
-            Approve
-          </Button>
-        </div>
-      ))}
-      {mentors.length === 0 && <p className="text-ink-500">No pending mentors.</p>}
+      <VerificationPanel
+        colleges={colleges}
+        companies={companies}
+        mentors={mentors}
+        trainers={trainers}
+        onVerifyCollege={verifyCollege}
+        onVerifyCompany={verifyCompany}
+        onReviewMentor={reviewMentor}
+        onVerifyTrainer={verifyTrainer}
+        isLoading={isLoading}
+      />
     </div>
   );
 }

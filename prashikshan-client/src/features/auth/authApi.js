@@ -16,14 +16,55 @@ export const authApi = baseApi.injectEndpoints({
       query: () => ({ url: '/auth/logout', method: 'POST' }),
     }),
 
-        // add inside authApi's injectEndpoints builder:
+    // add inside authApi's injectEndpoints builder:
     getMe: builder.query({
       query: () => '/auth/me', // ⚠️ confirm this matches your backend route
       transformResponse: (res) => res.data,
       providesTags: ['User'],
     }),
-
+    forgotPassword: builder.mutation({
+      query: (body) => ({ url: '/auth/forgot-password', method: 'POST', body }),
+    }),
+    resetPassword: builder.mutation({
+      query: ({ uid, token, password }) => ({
+        url: `/auth/reset-password?uid=${encodeURIComponent(uid)}&token=${encodeURIComponent(token)}`,
+        method: 'POST',
+        body: { password },
+      }),
+    }),
+    requestOtp: builder.mutation({
+      query: (body) => ({ url: '/auth/otp/request', method: 'POST', body }),
+    }),
+    verifyOtp: builder.mutation({
+      query: (body) => ({ url: '/auth/otp/verify', method: 'POST', body }),
+    }),
+    resendVerification: builder.mutation({
+      query: (body) => ({ url: '/auth/resend-verification', method: 'POST', body }),
+    }),
+    verifyRegistrationOtp: builder.mutation({
+      query: (body) => ({ url: '/auth/verify-registration-otp', method: 'POST', body }),
+    }),
+    resendRegistrationOtp: builder.mutation({
+      query: (body) => ({ url: '/auth/resend-registration-otp', method: 'POST', body }),
+    }),
+    googleLogin: builder.mutation({
+      query: (body) => ({ url: '/auth/google', method: 'POST', body }),
+    }),
   }),
 });
 
-export const { useLoginMutation, useRegisterMutation, useLogoutMutation, useGetMeQuery } = authApi;
+export const {
+  useLoginMutation,
+  useRegisterMutation,
+  useLogoutMutation,
+  useGetMeQuery,
+  useForgotPasswordMutation,
+  useResetPasswordMutation,
+  useRequestOtpMutation,
+  useVerifyOtpMutation,
+  useResendVerificationMutation,
+  useVerifyRegistrationOtpMutation,
+  useResendRegistrationOtpMutation,
+  useGoogleLoginMutation,
+} = authApi;
+

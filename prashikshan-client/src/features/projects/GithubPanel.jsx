@@ -2,10 +2,17 @@ import { Star, GitCommit, AlertCircle, Users } from 'lucide-react';
 import { useGetGithubSummaryQuery } from './projectApi';
 import DashboardCard from '../../components/DashboardCard';
 
-export default function GithubPanel({ project }) {
-  const { data, isLoading, isError } = useGetGithubSummaryQuery(project._id, { skip: !project.githubRepoUrl });
+export default function GithubPanel({ project, canAccess = false }) {
+  const repoUrl = project.githubRepoUrl || project.repoUrl;
+  const { data, isLoading, isError } = useGetGithubSummaryQuery(project._id, {
+    skip: !repoUrl || !canAccess,
+  });
 
-  if (!project.githubRepoUrl) {
+  if (!canAccess) {
+    return <p className="rounded-xl border border-ink-100 bg-paper p-5 text-sm text-ink-500">GitHub activity is available to project team members.</p>;
+  }
+
+  if (!repoUrl) {
     return <p className="text-ink-500">No GitHub repository linked to this project yet.</p>;
   }
 

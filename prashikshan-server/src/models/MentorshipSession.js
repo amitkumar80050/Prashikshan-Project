@@ -10,6 +10,9 @@ const mentorshipSessionSchema = new mongoose.Schema(
     status: { type: String, enum: ['scheduled', 'completed', 'cancelled'], default: 'scheduled' },
     notes: String, // mentor's notes, filled on completion
     rating: { type: Number, min: 1, max: 5 }, // mentee's rating of this session
+    menteeFeedback: { type: String, maxlength: 1000 },
+    reminder24hSent: { type: Boolean, default: false },
+    reminder1hSent: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

@@ -1,0 +1,28 @@
+{
+  "mission": "Prashikshan connects students, academic institutions, and industry enterprises through verified internships, hands-on corporate projects, automated campus drives, and AI career guidance.",
+  "columns": {
+    "platform": "Platform",
+    "resources": "Resources",
+    "governance": "Governance"
+  },
+  "links": {
+    "about": "About Prashikshan",
+    "features": "Platform Features",
+    "howItWorks": "How It Works",
+    "opportunities": "Explore Opportunities",
+    "verifyCertificate": "Verify Certificate",
+    "apiDocs": "API Documentation",
+    "help": "Help Center",
+    "faq": "FAQ",
+    "contact": "Contact Support",
+    "careers": "Careers",
+    "events": "Events & Webinars",
+    "alumni": "Alumni Network",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "accessibility": "Accessibility Statement",
+    "security": "Data Security & Trust",
+    "cookies": "Cookie Preferences"
+  },
+  "operational": "All Systems Operational"
+}

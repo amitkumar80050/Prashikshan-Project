@@ -1,6 +1,6 @@
 ﻿import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Briefcase, MapPin, Clock, IndianRupee, SlidersHorizontal, X } from 'lucide-react';
+import { Search, Briefcase, MapPin, Clock, IndianRupee, SlidersHorizontal, X, ArrowRight, Sparkles } from 'lucide-react';
 import { useListInternshipsQuery } from '../../internships/internshipsApi';
 import { SkeletonCard } from '../../../components/ui/Skeleton';
 import BookmarkButton from '../../../components/ui/BookmarkButton';
@@ -17,12 +17,26 @@ export default function InternshipBrowsePage() {
     skills: filters.skills || undefined,
   });
 
+  const internships = data?.data || [];
   const activeFilterCount = [filters.location, filters.minCgpa, filters.skills].filter(Boolean).length;
-
   const clearFilters = () => setFilters((f) => ({ ...f, location: '', minCgpa: '', skills: '' }));
 
   return (
-    <div>
+    <div className="space-y-6">
+      <div className="rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-900 to-teal-800 p-5 text-white shadow-xl">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-teal-100">
+              <Sparkles size={12} /> internship marketplace
+            </div>
+            <h1 className="font-display text-2xl font-semibold">Find the right internship</h1>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-100">
+            {internships.length} active opportunities
+          </div>
+        </div>
+      </div>
+
       <div className="mb-6 flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
           <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
@@ -45,7 +59,7 @@ export default function InternshipBrowsePage() {
       </div>
 
       {filtersOpen && (
-        <div className="mb-6 flex flex-wrap items-end gap-3 rounded-card border border-ink-100 p-4 dark:border-ink-800">
+        <div className="mb-6 flex flex-wrap items-end gap-3 rounded-card border border-ink-100 bg-white p-4 dark:border-ink-800 dark:bg-ink-900">
           <div>
             <label className="mb-1 block text-xs text-ink-400">Location mode</label>
             <select
@@ -59,7 +73,7 @@ export default function InternshipBrowsePage() {
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs text-ink-400">Min CGPA eligible</label>
+            <label className="mb-1 block text-xs text-ink-400">Min CGPA</label>
             <input
               type="number"
               step="0.1"
@@ -70,7 +84,7 @@ export default function InternshipBrowsePage() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs text-ink-400">Skills (comma separated)</label>
+            <label className="mb-1 block text-xs text-ink-400">Skills</label>
             <input
               type="text"
               placeholder="React, Node.js"
@@ -95,17 +109,14 @@ export default function InternshipBrowsePage() {
 
       {isError && <p className="text-sm text-red-600">Failed to load internships. Please try again.</p>}
 
-      {data && data.data.length === 0 && (
+      {!isLoading && internships.length === 0 && (
         <p className="text-sm text-ink-400">No internships match your filters right now.</p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {data?.data.map((internship) => (
-          <div
-            key={internship._id}
-            className="rounded-card border border-ink-100 bg-white p-4 transition hover:border-ink-300 dark:border-ink-800 dark:bg-ink-900"
-          >
-            <div className="mb-2 flex items-center justify-between">
+        {internships.map((internship) => (
+          <div key={internship._id} className="rounded-card border border-ink-100 bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-ink-300 hover:shadow-card dark:border-ink-800 dark:bg-ink-900">
+            <div className="mb-2 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-medium text-accent-600">
                 <Briefcase size={14} />
                 {internship.company?.name}
@@ -118,8 +129,9 @@ export default function InternshipBrowsePage() {
               <BookmarkButton targetType="Internship" targetId={internship._id} />
             </div>
 
-            <Link to={`/student/internships/${internship._id}`}>
-              <h3 className="mb-2 font-semibold hover:underline">{internship.title}</h3>
+            <Link to={`/student/internships/${internship._id}`} className="block">
+              <h3 className="mb-2 font-semibold text-ink-900 hover:underline dark:text-white">{internship.title}</h3>
+
               <div className="space-y-1 text-xs text-ink-500">
                 <div className="flex items-center gap-1">
                   <MapPin size={13} /> {internship.location?.mode} {internship.location?.city && `· ${internship.location.city}`}
@@ -138,13 +150,18 @@ export default function InternshipBrowsePage() {
                   </div>
                 )}
               </div>
+
               {internship.skillsRequired?.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1">
-                  {internship.skillsRequired.slice(0, 3).map((s) => (
-                    <span key={s} className="rounded-full bg-ink-100 px-2 py-0.5 text-[10px] dark:bg-ink-800">{s}</span>
+                <div className="mt-3 flex flex-wrap gap-1">
+                  {internship.skillsRequired.slice(0, 3).map((skill) => (
+                    <span key={skill} className="rounded-full bg-ink-100 px-2 py-0.5 text-[10px] dark:bg-ink-800">{skill}</span>
                   ))}
                 </div>
               )}
+
+              <div className="mt-4 inline-flex items-center gap-2 text-xs font-medium text-accent-600">
+                View details <ArrowRight size={13} />
+              </div>
             </Link>
           </div>
         ))}
@@ -152,3 +169,4 @@ export default function InternshipBrowsePage() {
     </div>
   );
 }
+

@@ -1,17 +1,70 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        try {
+          var p = localStorage.getItem('prashikshan-theme') || 'system';
+          var isDark =
+            p === 'dark' ||
+            (p === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+          document.documentElement.setAttribute('data-theme', p);
+
+          var l = localStorage.getItem('prashikshan-language') || 'en';
+          document.documentElement.setAttribute('lang', l);
+          document.documentElement.setAttribute('dir', l === 'ur' ? 'rtl' : 'ltr');
+
+          // Strict default: if English, wipe any leftover translation cookies
+          if (!l || l === 'en' || l === 'en-XA') {
+            document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+            document.cookie = 'googtrans=/en/en; path=/;';
+          } else {
+            document.cookie = 'googtrans=/en/' + l + '; path=/;';
+          }
+        } catch (e) {}
+
+        // Safe DOM mutation guard for React + Google Translate reconciliation
+        try {
+          if (typeof Node === 'function' && Node.prototype) {
+            var origRemoveChild = Node.prototype.removeChild;
+            Node.prototype.removeChild = function (child) {
+              if (child.parentNode !== this) {
+                return child;
+              }
+              return origRemoveChild.apply(this, arguments);
+            };
+            var origInsertBefore = Node.prototype.insertBefore;
+            Node.prototype.insertBefore = function (newNode, refNode) {
+              if (refNode && refNode.parentNode !== this) {
+                return newNode;
+              }
+              return origInsertBefore.apply(this, arguments);
+            };
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&family=Noto+Sans+Malayalam:wght@400;600&family=Noto+Sans+Gujarati:wght@400;600&family=Noto+Sans+Gurmukhi:wght@400;600&family=Noto+Naskh+Arabic:wght@400;600&display=swap"
       rel="stylesheet"
     />
-    <title>Prashikshan — Academia Industry Interface</title>
+    <title>Prashikshan — Academia-Industry Interface Platform</title>
   </head>
-  <body class="bg-paper font-body text-ink-900">
+  <body class="bg-paper dark:bg-ink-950 font-body text-ink-900 dark:text-ink-100 antialiased selection:bg-accent-500/20 selection:text-accent-700">
+    <div id="google_translate_element" style="display:none"></div>
     <div id="root"></div>
+    <div aria-live="polite" aria-atomic="true" class="sr-only" id="a11y-announcer"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

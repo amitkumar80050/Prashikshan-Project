@@ -19,4 +19,6 @@ const hrSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+hrSchema.index({ user: 1, company: 1 }, { unique: true });
+
 module.exports = mongoose.model('HR', hrSchema);

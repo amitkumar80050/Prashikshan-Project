@@ -5,10 +5,12 @@ export const projectApi = baseApi.injectEndpoints({
     // --- Projects ---
     getProjects: builder.query({
       query: (params) => ({ url: '/projects', params }),
+      transformResponse: (response) => ({ items: response.data || [], meta: response.meta }),
       providesTags: ['Project'],
     }),
     getProject: builder.query({
       query: (projectId) => `/projects/${projectId}`,
+      transformResponse: (response) => response.data,
       providesTags: ['Project'],
     }),
     createProject: builder.mutation({
@@ -91,6 +93,7 @@ export const projectApi = baseApi.injectEndpoints({
           await queryFulfilled;
         } catch {
           patchResult.undo();
+          dispatch(projectApi.util.invalidateTags(['Project']));
         }
       },
     }),
@@ -120,6 +123,57 @@ export const projectApi = baseApi.injectEndpoints({
     // --- GitHub ---
     getGithubSummary: builder.query({
       query: (projectId) => `/projects/${projectId}/github`,
+      transformResponse: (response) => response.data,
+    }),
+    applyToProject: builder.mutation({
+      query: ({ projectId, ...body }) => ({ url: `/projects/${projectId}/applications`, method: 'POST', body }),
+      transformResponse: (response) => response.data,
+      invalidatesTags: ['Project'],
+    }),
+    getMyProjectApplication: builder.query({
+      query: (projectId) => `/projects/${projectId}/applications/mine`,
+      transformResponse: (response) => response.data,
+      providesTags: ['Project'],
+    }),
+    withdrawProjectApplication: builder.mutation({
+      query: (projectId) => ({ url: `/projects/${projectId}/applications/mine`, method: 'DELETE' }),
+      invalidatesTags: ['Project'],
+    }),
+    getProjectApplications: builder.query({
+      query: (projectId) => `/projects/${projectId}/applications`,
+      transformResponse: (response) => response.data || [],
+      providesTags: ['Project'],
+    }),
+    reviewProjectApplication: builder.mutation({
+      query: ({ projectId, applicationId, status }) => ({
+        url: `/projects/${projectId}/applications/${applicationId}`,
+        method: 'PATCH',
+        body: { status },
+      }),
+      invalidatesTags: ['Project'],
+    }),
+    uploadProjectFile: builder.mutation({
+      query: ({ projectId, formData }) => ({
+        url: `/projects/${projectId}/files`,
+        method: 'POST',
+        body: formData,
+      }),
+      invalidatesTags: ['Project'],
+    }),
+    deleteProjectFile: builder.mutation({
+      query: ({ projectId, fileId }) => ({
+        url: `/projects/${projectId}/files/${fileId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Project'],
+    }),
+    evaluateProject: builder.mutation({
+      query: ({ projectId, ...body }) => ({
+        url: `/projects/${projectId}/evaluation`,
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['Project'],
     }),
   }),
 });
@@ -142,4 +196,12 @@ export const {
   useAddCommentMutation,
   useUploadAttachmentMutation,
   useGetGithubSummaryQuery,
+  useApplyToProjectMutation,
+  useGetMyProjectApplicationQuery,
+  useWithdrawProjectApplicationMutation,
+  useGetProjectApplicationsQuery,
+  useReviewProjectApplicationMutation,
+  useUploadProjectFileMutation,
+  useDeleteProjectFileMutation,
+  useEvaluateProjectMutation,
 } = projectApi;

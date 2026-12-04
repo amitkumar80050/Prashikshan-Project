@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { Bookmark, X, Briefcase, GraduationCap, FolderKanban, Users } from 'lucide-react';
 import { toggleBookmark, clearBookmarks } from './bookmarksSlice';
+import { useToggleBookmarkMutation } from './bookmarksApi';
 import Button from '../../components/Button';
 
 const TYPE_ICON = { job: Briefcase, internship: Briefcase, course: GraduationCap, project: FolderKanban, mentor: Users };
@@ -9,6 +10,17 @@ const TYPE_ICON = { job: Briefcase, internship: Briefcase, course: GraduationCap
 export default function BookmarksPage() {
   const items = useSelector((state) => state.bookmarks.items);
   const dispatch = useDispatch();
+  const [persistBookmark] = useToggleBookmarkMutation();
+
+  const removeBookmark = async (bookmark) => {
+    dispatch(toggleBookmark(bookmark));
+    if (bookmark.type !== 'job') return;
+    try {
+      await persistBookmark({ targetType: 'Job', targetId: bookmark.id }).unwrap();
+    } catch {
+      dispatch(toggleBookmark(bookmark));
+    }
+  };
 
   return (
     <div>
@@ -28,7 +40,7 @@ export default function BookmarksPage() {
             <div key={`${b.type}-${b.id}`} className="relative rounded-card border border-ink-100 bg-paper p-5 shadow-card">
               <button
                 type="button"
-                onClick={() => dispatch(toggleBookmark(b))}
+                onClick={() => removeBookmark(b)}
                 className="absolute right-3 top-3 text-ink-300 hover:text-red-600"
                 aria-label="Remove bookmark"
               >

@@ -3,17 +3,87 @@
 @tailwind utilities;
 
 @layer base {
-  h1,
-  h2,
-  h3 {
-    @apply font-display text-ink-900;
+  :root {
+    /* Light Theme Palette - WCAG AA compliant */
+    --background: 244 245 249; /* #F4F5F9 */
+    --foreground: 20 24 48; /* #141830 (Contrast: 16.2:1) */
+    --surface: 255 255 255; /* #FFFFFF */
+    --surface-elevated: 255 255 255;
+    --primary: 79 70 229; /* #4F46E5 - indigo-600 */
+    --primary-foreground: 255 255 255;
+    --secondary: 228 230 240; /* #E4E6F0 - ink-100 */
+    --secondary-foreground: 30 35 64; /* #1E2340 */
+    --muted: 244 245 249;
+    --muted-foreground: 86 94 135; /* #565E87 (Contrast: 5.6:1) */
+    --border: 228 230 240; /* #E4E6F0 */
+    --ring: 99 102 241; /* #6366F1 */
+    --success: 22 163 74; /* #16A34A */
+    --success-foreground: 255 255 255;
+    --warning: 217 119 6; /* #D97706 */
+    --warning-foreground: 255 255 255;
+    --danger: 220 38 38; /* #DC2626 */
+    --danger-foreground: 255 255 255;
+    --info: 2 132 199; /* #0284C7 */
+    --info-foreground: 255 255 255;
   }
 
-  /* Visible keyboard focus everywhere — accessibility floor, not optional */
+  .dark {
+    /* Dark Theme Palette - WCAG AA compliant */
+    --background: 11 14 32; /* #0B0E20 */
+    --foreground: 244 245 249; /* #F4F5F9 (Contrast: 16.5:1) */
+    --surface: 20 24 48; /* #141830 */
+    --surface-elevated: 30 35 64; /* #1E2340 */
+    --primary: 99 102 241; /* #6366F1 - accent-500 */
+    --primary-foreground: 255 255 255;
+    --secondary: 30 35 64; /* #1E2340 */
+    --secondary-foreground: 203 208 227; /* #CBD0E3 */
+    --muted: 30 35 64;
+    --muted-foreground: 154 161 196; /* #9AA1C4 (Contrast: 6.2:1) */
+    --border: 47 53 88; /* #2F3558 */
+    --ring: 129 140 248; /* #818CF8 */
+    --success: 34 197 94; /* #22C55E */
+    --success-foreground: 5 46 22;
+    --warning: 245 158 11; /* #F59E0B */
+    --warning-foreground: 69 26 3;
+    --danger: 239 68 68; /* #EF4444 */
+    --danger-foreground: 255 255 255;
+    --info: 56 189 248; /* #38BDF8 */
+    --info-foreground: 8 47 73;
+  }
+
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: rgb(var(--background));
+    color: rgb(var(--foreground));
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display tracking-tight text-ink-900 dark:text-white;
+  }
+
+  /* Visible keyboard focus everywhere (WCAG AA non-negotiable) */
   :focus-visible {
-    @apply outline-none ring-2 ring-amber-400 ring-offset-2 ring-offset-paper;
+    outline: none !important;
+    box-shadow: 0 0 0 2px rgb(var(--surface)), 0 0 0 4px rgb(var(--ring)) !important;
   }
 
+  /* Honor prefers-reduced-motion */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -21,6 +91,236 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
   }
 }
+
+@layer utilities {
+  .dashboard-shell {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.04), rgba(14, 165, 233, 0.02), rgba(45, 212, 191, 0.08));
+  }
+
+  .dashboard-aurora {
+    background:
+      radial-gradient(circle at top left, rgba(99, 102, 241, 0.22), transparent 26%),
+      radial-gradient(circle at bottom right, rgba(45, 212, 191, 0.22), transparent 24%),
+      linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0));
+  }
+
+  .dark .dashboard-aurora {
+    background:
+      radial-gradient(circle at top left, rgba(99, 102, 241, 0.18), transparent 30%),
+      radial-gradient(circle at bottom right, rgba(45, 212, 191, 0.14), transparent 28%),
+      linear-gradient(135deg, rgba(20, 24, 48, 0.8), rgba(11, 14, 32, 0.9));
+  }
+
+  .dashboard-grid {
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+    background-size: 26px 26px;
+    mask-image: radial-gradient(circle at center, black 38%, transparent 100%);
+  }
+
+  .soft-float {
+    animation: soft-float 12s ease-in-out infinite;
+  }
+
+  @keyframes soft-float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+      transform: translate3d(12px, -16px, 0) scale(1.06);
+    }
+  }
+}
+
+/* Theme transition handler */
+.theme-transition,
+.theme-transition * {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+/* Dark fallbacks for backward-compatible classes */
+.dark .bg-white:not([class*="dark:bg-"]),
+.dark .bg-paper:not([class*="dark:bg-"]) {
+  background-color: rgb(var(--surface));
+}
+
+.dark .bg-ink-50:not([class*="dark:bg-"]) {
+  background-color: rgb(var(--surface-elevated));
+}
+
+.dark .hover\:bg-ink-50:hover:not([class*="dark:hover:bg-"]) {
+  background-color: rgb(var(--surface-elevated));
+}
+
+.dark .text-ink-900:not([class*="dark:text-"]) {
+  color: #F4F5F9;
+}
+
+.dark .text-ink-700:not([class*="dark:text-"]) {
+  color: #CBD0E3;
+}
+
+.dark .text-ink-600:not([class*="dark:text-"]) {
+  color: #CBD0E3;
+}
+
+.dark .text-ink-500:not([class*="dark:text-"]) {
+  color: #9AA1C4;
+}
+
+.dark .border-ink-100:not([class*="dark:border-"]) {
+  border-color: #2F3558;
+}
+
+.dark .border-ink-200:not([class*="dark:border-"]) {
+  border-color: #2F3558;
+}
+
+/* Native form controls */
+input, textarea, select {
+  font-family: inherit;
+}
+
+.dark input:not([class*="dark:bg-"]),
+.dark textarea:not([class*="dark:bg-"]),
+.dark select:not([class*="dark:bg-"]) {
+  background-color: #1E2340;
+  color: #F4F5F9;
+  border-color: #2F3558;
+}
+
+.dark ::placeholder {
+  color: #737BA3;
+}
+
+/* Themed native scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #9AA1C4 transparent;
+}
+
+.dark * {
+  scrollbar-color: #424970 transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #CBD0E3;
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background-color: #424970;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #9AA1C4;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background-color: #565E87;
+}
+
+/* Indic and Arabic Typography per Script */
+html[lang="hi"] body,
+html[lang="mr"] body {
+  font-family: "Noto Sans Devanagari", Inter, sans-serif;
+  line-height: 1.6;
+}
+
+html[lang="bn"] body,
+html[lang="as"] body {
+  font-family: "Noto Sans Bengali", Inter, sans-serif;
+  line-height: 1.6;
+}
+
+html[lang="ta"] body {
+  font-family: "Noto Sans Tamil", Inter, sans-serif;
+  line-height: 1.6;
+}
+
+html[lang="te"] body {
+  font-family: "Noto Sans Telugu", Inter, sans-serif;
+  line-height: 1.6;
+}
+
+html[lang="kn"] body {
+  font-family: "Noto Sans Kannada", Inter, sans-serif;
+  line-height: 1.6;
+}
+
+html[lang="ml"] body {
+  font-family: "Noto Sans Malayalam", Inter, sans-serif;
+  line-height: 1.6;
+}
+
+html[lang="gu"] body {
+  font-family: "Noto Sans Gujarati", Inter, sans-serif;
+  line-height: 1.6;
+}
+
+html[lang="pa"] body {
+  font-family: "Noto Sans Gurmukhi", Inter, sans-serif;
+  line-height: 1.6;
+}
+
+html[lang="ur"] body {
+  font-family: "Noto Naskh Arabic", Inter, sans-serif;
+  line-height: 1.7;
+}
+
+/* Directional Icon Mirroring in RTL Mode */
+[dir="rtl"] .rtl-mirror {
+  transform: scaleX(-1);
+}
+
+/* ==========================================================================
+   Full-Page Headless Translation Integration
+   Suppresses Google Translate toolbars, banners, and tooltips while
+   preserving 100% seamless Indian language translation across the DOM.
+   ========================================================================== */
+.goog-te-banner-frame,
+iframe.goog-te-banner-frame,
+.goog-te-balloon-frame,
+#goog-gt-tt,
+.goog-tooltip,
+.goog-tooltip:hover {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+body {
+  top: 0px !important;
+  position: static !important;
+}
+
+.goog-text-highlight {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+#google_translate_element {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  opacity: 0 !important;
+}
+
+.skiptranslate:not(.goog-te-gadget) {
+  display: none !important;
+}
+

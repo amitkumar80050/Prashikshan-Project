@@ -13,14 +13,22 @@ exports.listCourses = async (reqQuery, extraFilter = {}) => {
   return { items, meta };
 };
 
-exports.getCourseById = async (courseId) => {
+exports.getCourseById = async (courseId, user) => {
   const course = await Course.findById(courseId).populate('trainerId', 'name avatarUrl');
   if (!course) throw ApiError.notFound('Course not found');
+  if (user.role === 'trainer' && course.trainerId._id.toString() !== user.id.toString()) {
+    throw ApiError.notFound('Course not found');
+  }
+  if (user.role !== 'trainer' && course.status !== 'published') {
+    throw ApiError.notFound('Course not found');
+  }
   return course;
 };
 
 exports.updateCourse = async (courseId, trainerId, payload) => {
-  const course = await Course.findOneAndUpdate({ _id: courseId, trainerId }, payload, { new: true });
+  const allowed = ['title', 'description', 'category', 'thumbnailUrl', 'price', 'status'];
+  const updates = Object.fromEntries(Object.entries(payload).filter(([key]) => allowed.includes(key)));
+  const course = await Course.findOneAndUpdate({ _id: courseId, trainerId }, { $set: updates }, { new: true, runValidators: true });
   if (!course) throw ApiError.notFound('Course not found');
   return course;
 };
@@ -51,17 +59,24 @@ exports.addVideo = async (courseId, moduleId, trainerId, payload) => {
 
 exports.markVideoWatched = async (studentId, courseId, videoId, batchId) => {
   const course = await Course.findById(courseId);
-  if (!course) throw ApiError.notFound('Course not found');
+  if (!course || course.status !== 'published') throw ApiError.notFound('Course not found');
+  const enrollmentFilter = { courseId, studentIds: studentId };
+  if (batchId) enrollmentFilter._id = batchId;
+  const enrolledBatch = await Batch.findOne(enrollmentFilter);
+  if (!enrolledBatch) throw ApiError.forbidden('You must be enrolled in this course to track progress');
   const videoExists = course.modules.some((m) => m.videos.some((v) => v._id.toString() === videoId));
   if (!videoExists) throw ApiError.notFound('Video not found in this course');
 
-  return progressTracker.markVideoWatched(studentId, courseId, videoId, batchId);
+  return progressTracker.markVideoWatched(studentId, courseId, videoId, enrolledBatch._id);
 };
 
 exports.enrollBatchInCourse = async (courseId, batchId) => {
   const [course, batch] = await Promise.all([Course.findById(courseId), Batch.findById(batchId)]);
   if (!course) throw ApiError.notFound('Course not found');
   if (!batch) throw ApiError.notFound('Batch not found');
+  if (batch.trainerId?.toString() !== course.trainerId.toString() || batch.courseId.toString() !== courseId) {
+    throw ApiError.notFound('Batch not found for this course');
+  }
 
   if (!course.batchIds.some((id) => id.toString() === batchId)) {
     course.batchIds.push(batchId);

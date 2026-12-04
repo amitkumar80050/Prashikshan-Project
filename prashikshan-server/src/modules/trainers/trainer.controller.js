@@ -1,23 +1,23 @@
 const catchAsync = require('../../shared/catchAsync');
-const apiResponse = require('../../shared/apiResponse');
+const { sendSuccess } = require('../../shared/apiResponse');
 const trainerService = require('./trainer.service');
 
 exports.createTrainer = catchAsync(async (req, res) => {
   const trainer = await trainerService.createTrainer(req.user._id, req.body);
-  apiResponse(res, 201, trainer, 'Trainer profile created');
+  sendSuccess(res, { statusCode: 201, message: 'Trainer profile created', data: trainer });
 });
 
 exports.getMyTrainerProfile = catchAsync(async (req, res) => {
   const trainer = await trainerService.getMyTrainerProfile(req.user._id);
-  apiResponse(res, 200, trainer);
+  sendSuccess(res, { data: trainer });
 });
 
 exports.updateTrainerProfile = catchAsync(async (req, res) => {
   const trainer = await trainerService.updateTrainerProfile(req.user._id, req.body);
-  apiResponse(res, 200, trainer, 'Trainer profile updated');
+  sendSuccess(res, { message: 'Trainer profile updated', data: trainer });
 });
 
 exports.getAllTrainers = catchAsync(async (req, res) => {
   const data = await trainerService.getAllTrainers(req.query);
-  apiResponse(res, 200, data);
+  sendSuccess(res, { data });
 });

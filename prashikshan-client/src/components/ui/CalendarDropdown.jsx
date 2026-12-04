@@ -1,4 +1,4 @@
-﻿import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Calendar, Video } from 'lucide-react';
 import Dropdown from './Dropdown';
 import { useListMeetingsQuery } from '../../features/meetings/meetingsApi';
@@ -14,13 +14,20 @@ export default function CalendarDropdown() {
     .slice(0, 5);
 
   return (
-    <Dropdown trigger={<Calendar size={18} />}>
+    <Dropdown
+      ariaLabel="Upcoming meetings and schedule"
+      trigger={
+        <span className="flex items-center text-ink-600 dark:text-ink-300">
+          <Calendar size={18} />
+        </span>
+      }
+    >
       <div className="flex items-center justify-between border-b border-ink-100 px-4 py-3 dark:border-ink-800">
-        <span className="text-sm font-semibold">Upcoming</span>
+        <span className="text-xs font-bold uppercase tracking-wider text-ink-900 dark:text-white">Upcoming</span>
         <button
           type="button"
           onClick={() => navigate('/calendar')}
-          className="text-xs text-accent-600 hover:underline"
+          className="text-xs font-medium text-primary-600 hover:underline dark:text-primary-400"
         >
           View calendar
         </button>
@@ -32,20 +39,26 @@ export default function CalendarDropdown() {
         )}
         {upcoming.map((m) => (
           <div key={m._id} className="border-b border-ink-50 px-4 py-3 text-sm last:border-0 dark:border-ink-800">
-            <p className="font-medium">{m.title}</p>
+            <p className="font-medium text-ink-900 dark:text-white">{m.title}</p>
             <p className="mt-0.5 text-xs text-ink-400">
               {new Date(m.scheduledAt).toLocaleString(undefined, {
-                weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
               })}
             </p>
-            
-              href={m.joinUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-1 flex items-center gap-1 text-xs font-medium text-accent-600 hover:underline"
-            <a>
-              <Video size={12} /> Join meeting
-            </a>
+            {m.joinUrl && (
+              <a
+                href={m.joinUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-primary-600 hover:underline dark:text-primary-400"
+              >
+                <Video size={12} /> Join meeting
+              </a>
+            )}
           </div>
         ))}
       </div>

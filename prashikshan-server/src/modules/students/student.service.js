@@ -1,7 +1,9 @@
 const Student = require('../../models/Student');
 const InternshipApplication = require('../../models/InternshipApplication');
+const Application = require('../../models/Application');
 const CourseProgress = require('../../models/CourseProgress');
 const TrainingCertificate = require('../../models/TrainingCertificate');
+const MentorshipSession = require('../../models/MentorshipSession');
 const ApiError = require('../../shared/ApiError');
 const { uploadBuffer } = require('../../utils/cloudinary');
 const logger = require('../../config/logger');
@@ -54,6 +56,37 @@ exports.removeEducation = async (userId, eduId) => {
   return student;
 };
 
+exports.addExperience = async (userId, entry) => {
+  const student = await getOrCreateForUser(userId);
+  student.experience.push(entry);
+  await student.save();
+  return student;
+};
+
+exports.updateExperience = async (userId, experienceId, updates) => {
+  const student = await getOrCreateForUser(userId);
+  const entry = student.experience.id(experienceId);
+  if (!entry) throw ApiError.notFound('Experience entry not found');
+  ['title', 'company', 'employmentType', 'location', 'startDate', 'endDate', 'isCurrent', 'description']
+    .forEach((field) => { if (updates[field] !== undefined) entry[field] = updates[field]; });
+  await student.save();
+  return student;
+};
+
+exports.removeExperience = async (userId, experienceId) => {
+  const student = await getOrCreateForUser(userId);
+  student.experience = student.experience.filter((entry) => String(entry._id) !== experienceId);
+  await student.save();
+  return student;
+};
+
+exports.updateCareerGoal = async (userId, careerGoal) => {
+  const student = await getOrCreateForUser(userId);
+  student.careerGoal = careerGoal;
+  await student.save();
+  return student;
+};
+
 exports.addSkill = async (userId, skill) => {
   const student = await getOrCreateForUser(userId);
   const existing = student.skills.find((s) => s.name.toLowerCase() === skill.name.toLowerCase());
@@ -62,6 +95,24 @@ exports.addSkill = async (userId, skill) => {
   } else {
     student.skills.push(skill);
   }
+  await student.save();
+  return student;
+};
+
+exports.updateSkill = async (userId, skillId, updates) => {
+  const student = await getOrCreateForUser(userId);
+  const entry = student.skills.id(skillId);
+  if (!entry) throw ApiError.notFound('Skill entry not found');
+  if (updates.name !== undefined) {
+    const trimmed = String(updates.name).trim();
+    const duplicate = student.skills.find(
+      (s) => String(s._id) !== String(skillId) && s.name.toLowerCase() === trimmed.toLowerCase()
+    );
+    if (duplicate) throw ApiError.conflict('This skill already exists in your profile');
+    entry.name = trimmed;
+  }
+  if (updates.level !== undefined) entry.level = updates.level;
+  if (updates.yearsOfExperience !== undefined) entry.yearsOfExperience = updates.yearsOfExperience;
   await student.save();
   return student;
 };
@@ -87,21 +138,93 @@ exports.removeAchievement = async (userId, achievementId) => {
   return student;
 };
 
+exports.addCertification = async (userId, certification) => {
+  const student = await getOrCreateForUser(userId);
+  student.certifications.push(certification);
+  await student.save();
+  return student;
+};
+
+exports.updateCertification = async (userId, certificationId, updates) => {
+  const student = await getOrCreateForUser(userId);
+  const entry = student.certifications.id(certificationId);
+  if (!entry) throw ApiError.notFound('Certification not found');
+  ['name', 'issuer', 'issueDate', 'expirationDate', 'credentialId', 'credentialUrl']
+    .forEach((field) => { if (updates[field] !== undefined) entry[field] = updates[field]; });
+  await student.save();
+  return student;
+};
+
+exports.removeCertification = async (userId, certificationId) => {
+  const student = await getOrCreateForUser(userId);
+  student.certifications = student.certifications.filter((entry) => String(entry._id) !== certificationId);
+  await student.save();
+  return student;
+};
+
 exports.uploadResume = async (userId, file) => {
   if (!file) throw ApiError.badRequest('No resume file provided');
+  if (file.size > 5 * 1024 * 1024) {
+    throw ApiError.badRequest('Resume file must be 5 MB or smaller');
+  }
+  const isPdfMagic =
+    file.buffer && file.buffer.length >= 4 && file.buffer.slice(0, 4).toString('utf8') === '%PDF';
+  if (file.mimetype !== 'application/pdf' || !isPdfMagic) {
+    throw ApiError.badRequest('Only valid PDF files are accepted for resumes');
+  }
   const student = await getOrCreateForUser(userId);
+  const nextVersion = (student.resume?.version || 0) + 1;
+  let resumeData;
 
-  const result = await uploadBuffer(file.buffer, {
-    folder: 'prashikshan/resumes',
-    resource_type: 'raw',
-    public_id: `resume_${userId}_v${(student.resume?.version || 0) + 1}`,
-  });
+  try {
+    const result = await uploadBuffer(file.buffer, {
+      folder: 'prashikshan/resumes',
+      resource_type: 'raw',
+      public_id: `resume_${userId}_v${nextVersion}`,
+    });
+    resumeData = { url: result.secure_url, publicId: result.public_id };
+  } catch (error) {
+    // Cloudinary is optional for local development. Keep resumes in MongoDB
+    // when the provider is not configured; the authenticated route serves them.
+    if (error.statusCode !== 503) throw error;
+    resumeData = { data: file.buffer };
+  }
 
   student.resume = {
-    url: result.secure_url,
-    publicId: result.public_id,
-    version: (student.resume?.version || 0) + 1,
+    ...resumeData,
+    version: nextVersion,
     uploadedAt: new Date(),
+    originalName: file.originalname,
+    mimeType: file.mimetype,
+  };
+  await student.save();
+  return student;
+};
+
+exports.getResume = async (userId) => {
+  const student = await Student.findOne({ user: userId }).select('+resume.data');
+  if (!student?.resume?.uploadedAt) throw ApiError.notFound('No resume uploaded');
+  if (student.resume.data) {
+    return {
+      data: student.resume.data,
+      mimeType: student.resume.mimeType || 'application/octet-stream',
+      originalName: student.resume.originalName || 'resume',
+    };
+  }
+  if (student.resume.url) return { url: student.resume.url };
+  throw ApiError.notFound('Resume file is unavailable');
+};
+
+exports.deleteResume = async (userId) => {
+  const student = await getOrCreateForUser(userId);
+  student.resume = {
+    url: undefined,
+    publicId: undefined,
+    version: student.resume?.version || 0,
+    uploadedAt: undefined,
+    originalName: undefined,
+    mimeType: undefined,
+    data: undefined,
   };
   await student.save();
   return student;
@@ -119,6 +242,15 @@ exports.addProject = async (userId, project) => {
   const student = await getOrCreateForUser(userId);
   student.portfolio = student.portfolio || { projects: [] };
   student.portfolio.projects.push(project);
+  await student.save();
+  return student;
+};
+
+exports.updateProject = async (userId, projectId, updates) => {
+  const student = await getOrCreateForUser(userId);
+  const project = student.portfolio?.projects?.id(projectId);
+  if (!project) throw ApiError.notFound('Project not found');
+  Object.assign(project, updates);
   await student.save();
   return student;
 };
@@ -162,23 +294,47 @@ exports.syncGithubStats = async (userId) => {
 
 exports.getDashboard = async (userId) => {
   const student = await getOrCreateForUser(userId);
-  const [applicationsCount, coursesInProgress, certificatesEarned] = await Promise.all([
+  const [internshipApplications, jobApplications, courseProgress, certificatesEarned, upcomingMentorSessions] = await Promise.all([
     InternshipApplication.countDocuments({ student: student._id }),
-    CourseProgress.countDocuments({ studentId: student._id, completedAt: { $exists: false } }),
+    Application.countDocuments({ studentId: student._id }),
+    CourseProgress.find({ studentId: student._id })
+      .populate('courseId', 'title category')
+      .sort({ lastAccessedAt: -1 })
+      .limit(5),
     TrainingCertificate.countDocuments({ studentId: student._id }),
+    MentorshipSession.find({ mentee: userId, status: 'scheduled', scheduledAt: { $gte: new Date() } })
+      .populate('mentor', 'firstName lastName')
+      .sort({ scheduledAt: 1 })
+      .limit(5),
   ]);
+
+  const coursesInProgress = await CourseProgress.countDocuments({ studentId: student._id, completedAt: { $exists: false } });
+  const completedCourses = await CourseProgress.countDocuments({ studentId: student._id, completedAt: { $exists: true } });
 
   return {
     profileCompletion: student.getProfileCompletion(),
     skillsCount: student.skills.length,
     achievementsCount: student.achievements.length,
     educationCount: student.education.length,
+    experienceCount: student.experience.length,
+    certificationsCount: student.certifications.length + certificatesEarned,
     projectsCount: student.portfolio?.projects?.length || 0,
     hasResume: !!student.resume?.url,
     githubStats: student.portfolio?.githubStats || null,
-    applicationsCount,
+    careerGoal: student.careerGoal || null,
+    applicationsCount: internshipApplications + jobApplications,
+    internshipApplications,
+    jobApplications,
     coursesInProgress,
-    certificatesEarned,
+    completedCourses,
+    certificatesEarned: student.certifications.length + certificatesEarned,
+    courseProgress: courseProgress.map((progress) => ({
+      course: progress.courseId,
+      percentComplete: progress.percentComplete,
+      completedAt: progress.completedAt,
+      lastAccessedAt: progress.lastAccessedAt,
+    })),
+    upcomingMentorSessions,
     placementStatus: 'not_started',
   };
 };
@@ -217,4 +373,52 @@ exports.getStudentById = async (id) => {
   const student = await Student.findById(id).populate('user', 'firstName lastName email profile.avatar');
   if (!student) throw ApiError.notFound('Student not found');
   return student;
+};
+
+exports.updateStudentByAdmin = async (id, data) => {
+  const allowed = [
+    'placementStatus',
+    'companyPlaced',
+    'packageLpa',
+    'verificationStatus',
+    'department',
+    'enrollmentNumber',
+    'cgpa',
+    'year',
+    'semester',
+  ];
+  const updateData = {};
+  for (const key of allowed) {
+    if (data[key] !== undefined) {
+      updateData[key] = data[key];
+    }
+  }
+  const student = await Student.findByIdAndUpdate(id, updateData, { new: true })
+    .populate('user', 'firstName lastName email profile.avatar');
+  if (!student) throw ApiError.notFound('Student not found');
+  return student;
+};
+
+exports.getSavedInternships = async (userId) => {
+  const student = await Student.findOne({ user: userId }).populate({
+    path: 'savedInternships',
+    populate: { path: 'company', select: 'name logo location' },
+  });
+  return student?.savedInternships || [];
+};
+
+exports.saveInternship = async (userId, internshipId) => {
+  const student = await getOrCreateForUser(userId);
+  if (!student.savedInternships.some((id) => String(id) === String(internshipId))) {
+    student.savedInternships.push(internshipId);
+    await student.save();
+  }
+  return student.savedInternships;
+};
+
+exports.unsaveInternship = async (userId, internshipId) => {
+  const student = await getOrCreateForUser(userId);
+  student.savedInternships = student.savedInternships.filter((id) => String(id) !== String(internshipId));
+  await student.save();
+  return student.savedInternships;
 };

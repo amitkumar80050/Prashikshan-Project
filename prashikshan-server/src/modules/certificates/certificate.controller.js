@@ -1,37 +1,56 @@
 const catchAsync = require('../../shared/catchAsync');
-const apiResponse = require('../../shared/apiResponse');
+const { sendSuccess } = require('../../shared/apiResponse');
 const certificateService = require('./certificate.service');
 
 exports.issueCertificate = catchAsync(async (req, res) => {
-  const cert = await certificateService.issueCertificate(req.body);
-  apiResponse(res, 201, cert, 'Certificate issued');
+  const cert = await certificateService.issueCertificate(req.body, req.user);
+  sendSuccess(res, {
+    statusCode: 201,
+    data: cert,
+    message: 'Certificate successfully generated and issued',
+  });
 });
 
 exports.getWallet = catchAsync(async (req, res) => {
-  const Student = require('../../models/Student');
-  const student = await Student.findOne({ user: req.user._id });
-  const certs = await certificateService.getWallet(student._id);
-  apiResponse(res, 200, certs);
+  const certs = await certificateService.getWallet(req.user._id, req.query);
+  sendSuccess(res, { statusCode: 200, data: certs });
+});
+
+exports.getIssuedCertificates = catchAsync(async (req, res) => {
+  const certs = await certificateService.getIssuedCertificates(req.user._id, {
+    ...req.query,
+    role: req.user.role,
+  });
+  sendSuccess(res, { statusCode: 200, data: certs });
+});
+
+exports.getStats = catchAsync(async (req, res) => {
+  const stats = await certificateService.getStats(req.user._id, req.user.role);
+  sendSuccess(res, { statusCode: 200, data: stats });
 });
 
 exports.getWalletForStudent = catchAsync(async (req, res) => {
-  const certs = await certificateService.getWallet(req.params.studentId);
-  apiResponse(res, 200, certs);
+  const certs = await certificateService.getWallet(req.params.studentId, req.query);
+  sendSuccess(res, { statusCode: 200, data: certs });
 });
 
 exports.getCertificateById = catchAsync(async (req, res) => {
   const cert = await certificateService.getCertificateById(req.params.id);
-  apiResponse(res, 200, cert);
+  sendSuccess(res, { statusCode: 200, data: cert });
 });
 
 exports.verifyCertificate = catchAsync(async (req, res) => {
   const result = await certificateService.verifyCertificate(req.params.certificateNumber);
-  apiResponse(res, 200, result);
+  sendSuccess(res, { statusCode: 200, data: result });
 });
 
 exports.revokeCertificate = catchAsync(async (req, res) => {
-  const cert = await certificateService.revokeCertificate(req.params.id, req.body.reason);
-  apiResponse(res, 200, cert, 'Certificate revoked');
+  const cert = await certificateService.revokeCertificate(req.params.id, req.body.reason, req.user);
+  sendSuccess(res, {
+    statusCode: 200,
+    data: cert,
+    message: 'Certificate revoked successfully',
+  });
 });
 
 exports.downloadPdf = catchAsync(async (req, res) => {

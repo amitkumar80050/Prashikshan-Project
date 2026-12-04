@@ -18,16 +18,50 @@ export default function PortfolioSection({ portfolio }) {
     website: portfolio?.socialLinks?.website || '',
   });
   const [project, setProject] = useState({ title: '', description: '', link: '', techStack: '' });
+  const [linksError, setLinksError] = useState('');
+  const [linksSaved, setLinksSaved] = useState(false);
+  const [projectError, setProjectError] = useState('');
+
+  const normalizeUrl = (value) => {
+    const trimmed = value.trim();
+    if (!trimmed || /^https?:\/\//i.test(trimmed)) return trimmed;
+    return `https://${trimmed}`;
+  };
 
   const handleLinksSubmit = async (e) => {
     e.preventDefault();
-    await updateLinks(links).unwrap();
+    setLinksError('');
+    setLinksSaved(false);
+    const normalizedLinks = Object.fromEntries(Object.entries(links).map(([key, value]) => [key, normalizeUrl(value)]));
+    for (const [label, value] of Object.entries(normalizedLinks)) {
+      if (value) {
+        try {
+          const parsed = new URL(value);
+          if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Invalid protocol');
+        } catch {
+          setLinksError(`Enter a valid URL for ${label}.`);
+          return;
+        }
+      }
+    }
+    try {
+      await updateLinks(normalizedLinks).unwrap();
+      setLinks(normalizedLinks);
+      setLinksSaved(true);
+    } catch (error) {
+      setLinksError(error?.data?.message || 'Could not save portfolio links. Please try again.');
+    }
   };
 
   const handleProjectSubmit = async (e) => {
     e.preventDefault();
-    await addProject({ ...project, techStack: project.techStack.split(',').map((t) => t.trim()).filter(Boolean) }).unwrap();
-    setProject({ title: '', description: '', link: '', techStack: '' });
+    setProjectError('');
+    try {
+      await addProject({ ...project, link: normalizeUrl(project.link), techStack: project.techStack.split(',').map((t) => t.trim()).filter(Boolean) }).unwrap();
+      setProject({ title: '', description: '', link: '', techStack: '' });
+    } catch (error) {
+      setProjectError(error?.data?.message || 'Could not add project. Please try again.');
+    }
   };
 
   return (
@@ -53,6 +87,8 @@ export default function PortfolioSection({ portfolio }) {
           <Button type="submit" variant="accent" disabled={savingLinks}>
             {savingLinks ? 'Saving…' : 'Save links'}
           </Button>
+          {linksError && <p role="alert" className="text-sm text-red-600">{linksError}</p>}
+          {linksSaved && <p role="status" className="text-sm text-emerald-700">Portfolio links saved.</p>}
         </form>
 
         {links.github && (
@@ -101,6 +137,7 @@ export default function PortfolioSection({ portfolio }) {
           <Button type="submit" variant="accent" disabled={addingProject}>
             {addingProject ? 'Adding…' : 'Add project'}
           </Button>
+          {projectError && <p role="alert" className="text-sm text-red-600">{projectError}</p>}
         </form>
       </div>
     </div>

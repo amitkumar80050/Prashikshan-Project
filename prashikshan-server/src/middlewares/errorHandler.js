@@ -25,6 +25,9 @@ function normalizeError(err) {
 
   if (err.name === 'JsonWebTokenError') return ApiError.unauthorized('Invalid token');
   if (err.name === 'TokenExpiredError') return ApiError.unauthorized('Token expired');
+  if (err.name === 'SyntaxError' || err.status === 400) {
+    return ApiError.badRequest(err.message || 'Malformed request syntax');
+  }
 
   return ApiError.internal(err.message || 'Something went wrong');
 }
@@ -40,6 +43,7 @@ function errorHandler(err, req, res, next) {
   res.status(apiError.statusCode).json({
     success: false,
     message: apiError.message,
+    code: apiError.code,
     errors: apiError.errors,
     ...(env.nodeEnv === 'development' ? { stack: err.stack } : {}),
   });

@@ -5,10 +5,12 @@ export const jobApi = baseApi.injectEndpoints({
     // --- Job postings ---
     getJobs: builder.query({
       query: (params) => ({ url: '/jobs', params }),
+      transformResponse: (response) => ({ ...response, items: response.data || [] }),
       providesTags: ['Job'],
     }),
     getJob: builder.query({
       query: (jobId) => `/jobs/${jobId}`,
+      transformResponse: (response) => response.data,
       providesTags: ['Job'],
     }),
     createJob: builder.mutation({
@@ -34,11 +36,24 @@ export const jobApi = baseApi.injectEndpoints({
     }),
     getApplicationsForJob: builder.query({
       query: ({ jobId, ...params }) => ({ url: `/jobs/${jobId}/applications`, params }),
+      transformResponse: (response) => ({ ...response, items: response.data || [] }),
+      providesTags: ['Application'],
+    }),
+    getRecruitmentAnalytics: builder.query({
+      query: (jobId) => `/jobs/${jobId}/recruitment-analytics`,
+      transformResponse: (response) => response.data,
       providesTags: ['Application'],
     }),
     rankApplications: builder.mutation({
       query: (jobId) => ({ url: `/jobs/${jobId}/applications/rank`, method: 'GET' }),
       invalidatesTags: ['Application'],
+    }),
+    matchCandidates: builder.mutation({
+      query: ({ jobId, applicationIds }) => ({ url: '/ai/candidates/match', method: 'POST', body: { jobId, applicationIds } }),
+      invalidatesTags: ['Application'],
+    }),
+    explainCandidateMatch: builder.mutation({
+      query: ({ jobId, applicationId }) => ({ url: '/ai/candidates/explain', method: 'POST', body: { jobId, applicationId } }),
     }),
     updateApplicationStatus: builder.mutation({
       query: ({ applicationId, ...body }) => ({
@@ -46,6 +61,22 @@ export const jobApi = baseApi.injectEndpoints({
         method: 'PATCH',
         body,
       }),
+      invalidatesTags: ['Application'],
+    }),
+    addRecruiterNote: builder.mutation({
+      query: ({ applicationId, text }) => ({ url: `/jobs/applications/${applicationId}/notes`, method: 'POST', body: { text } }),
+      invalidatesTags: ['Application'],
+    }),
+    assignRecruitmentAssessment: builder.mutation({
+      query: ({ applicationId, ...body }) => ({ url: `/jobs/applications/${applicationId}/assessment`, method: 'POST', body }),
+      invalidatesTags: ['Application'],
+    }),
+    submitRecruitmentAssessment: builder.mutation({
+      query: ({ applicationId, ...body }) => ({ url: `/jobs/applications/${applicationId}/assessment/submit`, method: 'PATCH', body }),
+      invalidatesTags: ['Application'],
+    }),
+    reviewRecruitmentAssessment: builder.mutation({
+      query: ({ applicationId, ...body }) => ({ url: `/jobs/applications/${applicationId}/assessment/review`, method: 'PATCH', body }),
       invalidatesTags: ['Application'],
     }),
 
@@ -82,7 +113,7 @@ export const jobApi = baseApi.injectEndpoints({
     // --- Interviews ---
     scheduleInterview: builder.mutation({
       query: (body) => ({ url: '/interviews', method: 'POST', body }),
-      invalidatesTags: ['Interview'],
+      invalidatesTags: ['Interview', 'Application'],
     }),
     getUpcomingInterviews: builder.query({
       query: () => '/interviews/upcoming',
@@ -94,7 +125,7 @@ export const jobApi = baseApi.injectEndpoints({
     }),
     updateInterviewFeedback: builder.mutation({
       query: ({ interviewId, ...body }) => ({ url: `/interviews/${interviewId}/feedback`, method: 'PATCH', body }),
-      invalidatesTags: ['Interview'],
+      invalidatesTags: ['Interview', 'Application'],
     }),
     getMyJobApplications: builder.query({
     query: () => '/jobs/applications/mine',
@@ -112,8 +143,15 @@ export const {
   useGetPlacementStatsQuery,
   useApplyToJobMutation,
   useGetApplicationsForJobQuery,
+  useGetRecruitmentAnalyticsQuery,
   useRankApplicationsMutation,
+  useMatchCandidatesMutation,
+  useExplainCandidateMatchMutation,
   useUpdateApplicationStatusMutation,
+  useAddRecruiterNoteMutation,
+  useAssignRecruitmentAssessmentMutation,
+  useSubmitRecruitmentAssessmentMutation,
+  useReviewRecruitmentAssessmentMutation,
   useIssueOfferMutation,
   useRespondToOfferMutation,
   useSearchCandidatesQuery,
@@ -123,4 +161,5 @@ export const {
   useGetUpcomingInterviewsQuery,
   useGetInterviewsForTargetQuery,
   useUpdateInterviewFeedbackMutation,
+  useGetMyJobApplicationsQuery,
 } = jobApi;

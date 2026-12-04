@@ -3,8 +3,12 @@ const Assignment = require('../../models/Assignment');
 const AssignmentSubmission = require('../../models/AssignmentSubmission');
 const Course = require('../../models/Course');
 const Batch = require('../../models/Batch');
+const Student = require('../../models/Student');
 
-exports.getStudentDashboard = async (studentId) => {
+exports.getStudentDashboard = async (userId) => {
+  const student = await Student.findOne({ user: userId });
+  if (!student) return { enrolledCourses: [], upcomingAssignments: [] };
+  const studentId = student._id;
   const progressRecords = await CourseProgress.find({ studentId }).populate('courseId', 'title category thumbnailUrl');
 
   const enrolledCourseIds = progressRecords.map((p) => p.courseId._id);

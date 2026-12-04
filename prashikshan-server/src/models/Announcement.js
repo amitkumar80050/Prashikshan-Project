@@ -6,9 +6,21 @@ const announcementSchema = new mongoose.Schema(
     body: { type: String, required: true },
     postedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     targetRoles: { type: [String], default: [] }, // empty = everyone
+    category: {
+      type: String,
+      enum: ['general', 'update', 'urgent', 'maintenance', 'event', 'opportunity'],
+      default: 'general',
+    },
+    priority: {
+      type: String,
+      enum: ['low', 'normal', 'high', 'urgent'],
+      default: 'normal',
+    },
+    actionLabel: { type: String, trim: true, default: '' },
+    actionUrl: { type: String, trim: true, default: '' },
     isPinned: { type: Boolean, default: false },
     isActive: { type: Boolean, default: true },
-    expiresAt: Date,
+    expiresAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

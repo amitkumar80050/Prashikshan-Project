@@ -9,9 +9,10 @@ import {
 import Button from '../../components/Button';
 import Modal from '../../components/Modal';
 import StatusBadge from '../../components/StatusBadge';
+import AssignmentList from './AssignmentList';
 
 export default function CourseAssignments({ courseId }) {
-  const { data: assignments = [], isLoading } = useGetAssignmentsForCourseQuery(courseId);
+  const { data: assignments = [], isLoading, isError, error } = useGetAssignmentsForCourseQuery(courseId);
   const [createAssignment, { isLoading: isCreating }] = useCreateAssignmentMutation();
 
   const [open, setOpen] = useState(false);
@@ -19,22 +20,28 @@ export default function CourseAssignments({ courseId }) {
   const [description, setDescription] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [maxMarks, setMaxMarks] = useState(100);
+  const [formError, setFormError] = useState('');
   const [viewingSubmissionsFor, setViewingSubmissionsFor] = useState(null);
 
   const handleCreate = async (e) => {
     e.preventDefault();
-    await createAssignment({
-      courseId,
-      title,
-      description,
-      dueDate,
-      maxMarks: Number(maxMarks),
-      status: 'published',
-    }).unwrap();
-    setOpen(false);
-    setTitle('');
-    setDescription('');
-    setDueDate('');
+    setFormError('');
+    try {
+      await createAssignment({
+        courseId,
+        title: title.trim(),
+        description: description.trim(),
+        dueDate,
+        maxMarks: Number(maxMarks),
+        status: 'published',
+      }).unwrap();
+      setOpen(false);
+      setTitle('');
+      setDescription('');
+      setDueDate('');
+    } catch (requestError) {
+      setFormError(requestError?.data?.message || 'Assignment could not be created.');
+    }
   };
 
   return (
@@ -45,25 +52,11 @@ export default function CourseAssignments({ courseId }) {
         </Button>
       </div>
 
+      {isError && <p role="alert" className="mb-3 text-sm text-red-600">{error?.data?.message || 'Could not load assignments.'}</p>}
       {isLoading ? (
         <p className="text-ink-500">Loading assignments…</p>
       ) : (
-        <div className="space-y-3">
-          {assignments.map((a) => (
-            <div key={a._id} className="flex items-center justify-between rounded-card border border-ink-100 bg-paper p-4 shadow-card">
-              <div>
-                <p className="font-medium text-ink-900">{a.title}</p>
-                <p className="text-sm text-ink-500">
-                  Due {new Date(a.dueDate).toLocaleDateString()} · {a.maxMarks} marks
-                </p>
-              </div>
-              <Button variant="outline" onClick={() => setViewingSubmissionsFor(a._id)}>
-                Grade submissions
-              </Button>
-            </div>
-          ))}
-          {assignments.length === 0 && <p className="text-ink-500">No assignments yet for this course.</p>}
-        </div>
+        <AssignmentList assignments={assignments} onReview={setViewingSubmissionsFor} />
       )}
 
       <Modal open={open} onClose={() => setOpen(false)} title="Create assignment">
@@ -94,8 +87,11 @@ export default function CourseAssignments({ courseId }) {
             value={maxMarks}
             onChange={(e) => setMaxMarks(e.target.value)}
             placeholder="Max marks"
+            min="1"
+            required
             className="w-full rounded-card border border-ink-100 px-3 py-2 text-sm outline-none focus:border-ink-500"
           />
+          {formError && <p role="alert" className="text-sm text-red-600">{formError}</p>}
           <Button type="submit" variant="accent" className="w-full" disabled={isCreating}>
             {isCreating ? 'Creating…' : 'Create assignment'}
           </Button>
@@ -115,12 +111,18 @@ function AssignmentSubmissionsList({ assignmentId }) {
   const [gradingId, setGradingId] = useState(null);
   const [marks, setMarks] = useState('');
   const [feedback, setFeedback] = useState('');
+  const [gradeError, setGradeError] = useState('');
 
   const handleGrade = async (submissionId) => {
-    await gradeSubmission({ submissionId, marksAwarded: Number(marks), feedback }).unwrap();
-    setGradingId(null);
-    setMarks('');
-    setFeedback('');
+    setGradeError('');
+    try {
+      await gradeSubmission({ submissionId, marksAwarded: Number(marks), feedback }).unwrap();
+      setGradingId(null);
+      setMarks('');
+      setFeedback('');
+    } catch (requestError) {
+      setGradeError(requestError?.data?.message || 'Grade could not be saved.');
+    }
   };
 
   if (isLoading) return <p className="text-ink-500">Loading…</p>;
@@ -134,9 +136,10 @@ function AssignmentSubmissionsList({ assignmentId }) {
             <span>{s.studentId?.rollNumber || s.studentId}</span>
             <StatusBadge status={s.status} />
           </div>
-          <a href={s.fileUrl} target="_blank" rel="noreferrer" className="text-ink-500 underline">
-            View file
-          </a>
+          {s.fileUrl && <a href={s.fileUrl} target="_blank" rel="noreferrer" className="text-ink-500 underline">View file</a>}
+          <p className="text-xs text-ink-500">
+            {[s.studentId?.user?.firstName, s.studentId?.user?.lastName].filter(Boolean).join(' ') || s.studentId?.enrollmentNumber || 'Student'}
+          </p>
 
           {s.status !== 'graded' &&
             (gradingId === s._id ? (
@@ -146,6 +149,9 @@ function AssignmentSubmissionsList({ assignmentId }) {
                   value={marks}
                   onChange={(e) => setMarks(e.target.value)}
                   placeholder="Marks"
+                  min="0"
+                  max={s.assignmentId?.maxMarks}
+                  required
                   className="w-full rounded-card border border-ink-100 px-2 py-1 text-sm outline-none"
                 />
                 <input
@@ -154,6 +160,7 @@ function AssignmentSubmissionsList({ assignmentId }) {
                   placeholder="Feedback"
                   className="w-full rounded-card border border-ink-100 px-2 py-1 text-sm outline-none"
                 />
+                {gradeError && <p role="alert" className="text-sm text-red-600">{gradeError}</p>}
                 <Button variant="accent" disabled={!marks || isGrading} onClick={() => handleGrade(s._id)}>
                   Submit grade
                 </Button>

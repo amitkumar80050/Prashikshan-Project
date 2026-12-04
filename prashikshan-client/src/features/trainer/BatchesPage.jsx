@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useGetBatchesQuery, useCreateBatchMutation, useGetMyCoursesQuery } from './trainerApi';
-import DataTable from '../../components/DataTable';
 import Button from '../../components/Button';
 import Modal from '../../components/Modal';
 import StatusBadge from '../../components/StatusBadge';
 import BatchDetail from './BatchDetail';
+import BatchTable from './BatchTable';
 
 export default function BatchesPage() {
   const [page, setPage] = useState(1);
-  const { data, isLoading } = useGetBatchesQuery({ page, limit: 10 });
+  const { data, isLoading, isError, error } = useGetBatchesQuery({ page, limit: 10 });
   const { data: coursesData } = useGetMyCoursesQuery({ limit: 100 });
   const [createBatch, { isLoading: isCreating }] = useCreateBatchMutation();
 
@@ -19,6 +19,7 @@ export default function BatchesPage() {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [selectedBatchId, setSelectedBatchId] = useState(null);
+  const [formError, setFormError] = useState('');
 
   const columns = [
     {
@@ -37,11 +38,17 @@ export default function BatchesPage() {
 
   const handleCreate = async (e) => {
     e.preventDefault();
-    await createBatch({ courseId, name, startDate, endDate }).unwrap();
-    setOpen(false);
-    setName('');
-    setStartDate('');
-    setEndDate('');
+    setFormError('');
+    try {
+      await createBatch({ courseId, name: name.trim(), startDate: startDate || undefined, endDate: endDate || undefined }).unwrap();
+      setOpen(false);
+      setName('');
+      setCourseId('');
+      setStartDate('');
+      setEndDate('');
+    } catch (requestError) {
+      setFormError(requestError?.data?.message || 'Batch could not be created.');
+    }
   };
 
   if (selectedBatchId) {
@@ -57,7 +64,8 @@ export default function BatchesPage() {
         </Button>
       </div>
 
-      <DataTable columns={columns} rows={data?.items || []} meta={data?.meta} onPageChange={setPage} isLoading={isLoading} />
+      {isError && <p role="alert" className="mb-3 text-sm text-red-600">{error?.data?.message || 'Could not load batches.'}</p>}
+      <BatchTable columns={columns} rows={data?.items || []} meta={data?.meta} onPageChange={setPage} isLoading={isLoading} />
 
       <Modal open={open} onClose={() => setOpen(false)} title="Create batch">
         <form onSubmit={handleCreate} className="space-y-4">
@@ -95,6 +103,7 @@ export default function BatchesPage() {
               className="w-full rounded-card border border-ink-100 px-3 py-2 text-sm outline-none focus:border-ink-500"
             />
           </div>
+          {formError && <p role="alert" className="text-sm text-red-600">{formError}</p>}
           <Button type="submit" variant="accent" className="w-full" disabled={isCreating}>
             {isCreating ? 'Creating…' : 'Create batch'}
           </Button>

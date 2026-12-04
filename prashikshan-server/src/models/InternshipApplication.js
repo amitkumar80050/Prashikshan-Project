@@ -1,4 +1,4 @@
-﻿const mongoose = require('mongoose');
+const mongoose = require('mongoose');
 
 const internshipApplicationSchema = new mongoose.Schema(
   {
@@ -16,8 +16,8 @@ const internshipApplicationSchema = new mongoose.Schema(
     // Populated once selected and the internship begins
     startDate: Date,
     endDate: Date,
-    collegeMentor: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, // internal mentor overseeing this student
-    companyMentor: { type: String }, // free-text contact on the company side (Phase 9 will formalize as a Recruiter ref)
+    collegeMentor: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    companyMentor: { type: String },
 
     completionFeedback: {
       rating: { type: Number, min: 1, max: 5 },
@@ -43,6 +43,21 @@ const internshipApplicationSchema = new mongoose.Schema(
         changedAt: { type: Date, default: Date.now },
         changedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
         note: String,
+      },
+    ],
+
+    tasks: [
+      {
+        title: { type: String, required: true, trim: true, maxlength: 160 },
+        description: { type: String, trim: true, maxlength: 1000 },
+        status: {
+          type: String,
+          enum: ['todo', 'in_progress', 'under_review', 'completed'],
+          default: 'todo',
+        },
+        dueDate: Date,
+        assignedByRole: { type: String, default: 'student' },
+        createdAt: { type: Date, default: Date.now },
       },
     ],
   },

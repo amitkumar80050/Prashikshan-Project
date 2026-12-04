@@ -3,10 +3,22 @@ import { baseApi } from '../../app/api/baseApi';
 export const aiApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     analyzeResume: builder.mutation({
-      query: (body) => ({ url: '/ai/resume-analyzer', method: 'POST', body }),
+      query: (body) => ({ url: '/ai/resume/analyze', method: 'POST', body }),
+      invalidatesTags: ['AiResumeHistory'],
+    }),
+    getResumeAnalysisHistory: builder.query({
+      query: () => '/ai/resume/history',
+      providesTags: ['AiResumeHistory'],
+    }),
+    deleteResumeAnalysis: builder.mutation({
+      query: (id) => ({ url: `/ai/resume/history/${id}`, method: 'DELETE' }),
+      invalidatesTags: ['AiResumeHistory'],
     }),
     skillGap: builder.mutation({
-      query: (body) => ({ url: '/ai/skill-gap', method: 'POST', body }),
+      query: (body) => ({ url: '/ai/skill-gap/analyze', method: 'POST', body }),
+    }),
+    getSkillGapRoadmap: builder.query({
+      query: () => '/ai/skill-gap/roadmap',
     }),
     careerGuidance: builder.mutation({
       query: (body) => ({ url: '/ai/career-guidance', method: 'POST', body }),
@@ -39,8 +51,21 @@ export const aiApi = baseApi.injectEndpoints({
     }),
 
     sendChatMessage: builder.mutation({
-      query: (message) => ({ url: '/ai/chat', method: 'POST', body: { message } }),
+      query: (payload) => ({
+        url: '/ai/chat',
+        method: 'POST',
+        body: typeof payload === 'string' ? { message: payload } : payload,
+      }),
       invalidatesTags: ['AiChat'],
+    }),
+    sendChatFeedback: builder.mutation({
+      query: (body) => ({ url: '/ai/chat/feedback', method: 'POST', body }),
+    }),
+    matchInternshipFit: builder.mutation({
+      query: (internshipId) => ({ url: '/ai/internships/match', method: 'POST', body: { internshipId } }),
+    }),
+    summarizeWeeklyLogs: builder.mutation({
+      query: (body) => ({ url: '/ai/tracking/summarize-week', method: 'POST', body }),
     }),
     getChatHistory: builder.query({
       query: () => '/ai/chat/history',
@@ -51,7 +76,10 @@ export const aiApi = baseApi.injectEndpoints({
 
 export const {
   useAnalyzeResumeMutation,
+  useGetResumeAnalysisHistoryQuery,
+  useDeleteResumeAnalysisMutation,
   useSkillGapMutation,
+  useGetSkillGapRoadmapQuery,
   useCareerGuidanceMutation,
   useStartInterviewMutation,
   useAnswerInterviewMutation,
@@ -61,5 +89,8 @@ export const {
   useGetRecommendedMentorsQuery,
   useGetRecommendedProjectsQuery,
   useSendChatMessageMutation,
+  useSendChatFeedbackMutation,
   useGetChatHistoryQuery,
+  useMatchInternshipFitMutation,
+  useSummarizeWeeklyLogsMutation,
 } = aiApi;

@@ -22,7 +22,11 @@ const assessmentSchema = new Schema(
     passingScore: { type: Number, default: 40 }, // percentage
     durationMinutes: { type: Number, default: 30 },
     maxAttempts: { type: Number, default: 3 },
-    status: { type: String, enum: ['draft', 'published'], default: 'draft', index: true },
+    status: { type: String, enum: ['draft', 'published', 'closed'], default: 'draft', index: true },
+    isLocked: { type: Boolean, default: false },
+    lockedAt: Date,
+    lockReason: String,
+    endDate: Date,
   },
   { timestamps: true }
 );

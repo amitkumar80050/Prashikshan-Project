@@ -5,8 +5,9 @@ exports.resumeAnalyzerRules = [
 ];
 
 exports.skillGapRules = [
-  body('targetType').isIn(['Job', 'Internship']).withMessage('targetType must be Job or Internship'),
-  body('targetId').isMongoId().withMessage('Valid targetId is required'),
+  body('targetType').optional().isIn(['Job', 'Internship', 'Role']).withMessage('targetType must be Job, Internship, or Role'),
+  body('targetId').optional().isMongoId().withMessage('Valid targetId is required'),
+  body('targetRole').optional().isString(),
 ];
 
 exports.careerGuidanceRules = [

@@ -1,66 +1,42 @@
-import { useState } from 'react';
-import { useGetMySessionsQuery, useCompleteSessionMutation, useCancelSessionMutation } from './mentorApi';
-import DataTable from '../../components/DataTable';
-import StatusBadge from '../../components/StatusBadge';
+import { useMemo, useState } from 'react';
+import { CalendarDays, ChevronLeft, ChevronRight, Clock3, Video, CheckCircle2, Sparkles } from 'lucide-react';
+import {
+  useGetMySessionsQuery,
+  useCompleteSessionMutation,
+  useCancelSessionMutation,
+  useAiSummarizeMentorSessionMutation,
+} from './mentorApi';
 import Button from '../../components/Button';
 import Modal from '../../components/Modal';
 
 export default function SessionsPage() {
-  const [page, setPage] = useState(1);
-  const { data, isLoading } = useGetMySessionsQuery({ page, limit: 10 });
-  const [completeSession] = useCompleteSessionMutation();
+  const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+  const { data: response, isLoading, error } = useGetMySessionsQuery();
+  const sessions = response || [];
+  const [completeSession, { isLoading: completing }] = useCompleteSessionMutation();
   const [cancelSession] = useCancelSessionMutation();
-  const [notesSession, setNotesSession] = useState(null);
+  const [aiSummarize, { isLoading: summarizing }] = useAiSummarizeMentorSessionMutation();
+  const [selected, setSelected] = useState(null);
   const [notes, setNotes] = useState('');
+  const [notice, setNotice] = useState('');
+  const days = useMemo(() => {
+    const offset = month.getDay();
+    const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+    return [...Array(offset).fill(null), ...Array.from({ length: count }, (_, index) => new Date(month.getFullYear(), month.getMonth(), index + 1))];
+  }, [month]);
+  const byDay = (date) => sessions.filter((session) => new Date(session.scheduledAt).toDateString() === date?.toDateString());
+  const upcoming = sessions.filter((session) => session.status === 'scheduled').sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt));
+  const finish = async () => { try { await completeSession({ sessionId: selected._id, notes }).unwrap(); setSelected(null); setNotes(''); setNotice('Session completed and notes saved.'); } catch (e) { setNotice(e?.data?.message || 'Could not complete session.'); } };
+  const cancel = async (id) => { try { await cancelSession(id).unwrap(); setNotice('Session cancelled.'); } catch (e) { setNotice(e?.data?.message || 'Could not cancel session.'); } };
 
-  const columns = [
-    { key: 'title', label: 'Title' },
-    { key: 'studentId', label: 'Mentee', render: (row) => row.studentId?.rollNumber || row.studentId },
-    { key: 'scheduledAt', label: 'When', render: (row) => new Date(row.scheduledAt).toLocaleString() },
-    { key: 'mode', label: 'Mode' },
-    { key: 'status', label: 'Status', render: (row) => <StatusBadge status={row.status} /> },
-    {
-      key: 'actions',
-      label: '',
-      render: (row) =>
-        row.status === 'scheduled' ? (
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => setNotesSession(row)}>
-              Complete
-            </Button>
-            <Button variant="ghost" onClick={() => cancelSession(row._id)}>
-              Cancel
-            </Button>
-          </div>
-        ) : null,
-    },
-  ];
-
-  const handleComplete = async () => {
-    await completeSession({ sessionId: notesSession._id, status: 'completed', notes }).unwrap();
-    setNotesSession(null);
-    setNotes('');
-  };
-
-  return (
-    <div>
-      <h1 className="mb-6 font-display text-2xl font-semibold text-ink-900">Mentorship Sessions</h1>
-      <DataTable columns={columns} rows={data?.items || []} meta={data?.meta} onPageChange={setPage} isLoading={isLoading} />
-
-      <Modal open={!!notesSession} onClose={() => setNotesSession(null)} title="Complete session">
-        <div className="space-y-4">
-          <textarea
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            rows={4}
-            placeholder="Session notes (optional)"
-            className="w-full rounded-card border border-ink-100 px-3 py-2 text-sm outline-none focus:border-ink-500"
-          />
-          <Button variant="accent" className="w-full" onClick={handleComplete}>
-            Mark as completed
-          </Button>
-        </div>
-      </Modal>
+  return <div className="space-y-6">
+    <header className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[.2em] text-violet-600">Your mentoring calendar</p><h1 className="mt-1 font-display text-2xl font-semibold text-ink-900">Sessions</h1><p className="mt-1 text-sm text-ink-500">Keep track of sessions and follow through with clear notes.</p></div><div className="flex items-center gap-2 rounded-xl border border-ink-100 bg-paper p-1"><Button variant="ghost" aria-label="Previous month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><ChevronLeft size={18}/></Button><span className="min-w-32 text-center text-sm font-semibold">{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</span><Button variant="ghost" aria-label="Next month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><ChevronRight size={18}/></Button></div></header>
+    {notice && <p role="status" className="rounded-lg bg-teal-50 p-3 text-sm text-teal-800">{notice}</p>}{error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">Could not load sessions.</p>}
+    <div className="grid gap-5 xl:grid-cols-[1.5fr_1fr]">
+      <section className="rounded-2xl border border-ink-100 bg-paper p-4 shadow-card sm:p-5"><div className="mb-4 flex items-center gap-2"><CalendarDays size={18} className="text-violet-600"/><h2 className="font-display font-semibold">Monthly calendar</h2></div><div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase text-ink-400">{['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((day) => <div key={day} className="py-2">{day}</div>)}</div><div className="grid grid-cols-7 gap-1">{days.map((date, index) => { const items = date ? byDay(date) : []; const today = date?.toDateString() === new Date().toDateString(); return <div key={date?.toISOString() || `blank-${index}`} className={`min-h-20 rounded-lg border p-1.5 sm:min-h-24 ${date ? 'border-ink-100 bg-white' : 'border-transparent'} ${today ? 'ring-2 ring-violet-300' : ''}`}><span className={`grid h-6 w-6 place-items-center rounded-full text-xs ${today ? 'bg-violet-700 font-bold text-white' : 'text-ink-600'}`}>{date?.getDate()}</span><div className="mt-1 space-y-1">{items.slice(0,2).map((session) => <div key={session._id} title={`${session.mentee?.firstName || 'Mentee'} · ${new Date(session.scheduledAt).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}`} className={`truncate rounded px-1 py-0.5 text-[10px] ${session.status === 'scheduled' ? 'bg-violet-100 text-violet-800' : session.status === 'completed' ? 'bg-teal-100 text-teal-800' : 'bg-ink-100 text-ink-500'}`}>{new Date(session.scheduledAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} {session.mentee?.firstName}</div>)}{items.length > 2 && <p className="text-center text-[10px] text-ink-400">+{items.length - 2} more</p>}</div></div>; })}</div>{!isLoading && sessions.length === 0 && <p className="mt-4 text-center text-sm text-ink-400">No sessions on your calendar yet.</p>}</section>
+      <section className="rounded-2xl border border-ink-100 bg-paper p-5 shadow-card"><div className="mb-4 flex items-center justify-between"><h2 className="font-display font-semibold">Upcoming sessions</h2><span className="rounded-full bg-violet-100 px-2.5 py-1 text-xs font-semibold text-violet-800">{upcoming.length}</span></div>{upcoming.length === 0 ? <p className="rounded-xl bg-ink-50 p-5 text-sm text-ink-500">Your next sessions will show up here.</p> : <div className="space-y-3">{upcoming.map((session) => <article key={session._id} className="rounded-xl border border-ink-100 p-4"><div className="flex items-start justify-between gap-2"><div><p className="font-semibold text-ink-900">{session.mentee?.firstName} {session.mentee?.lastName}</p><p className="mt-1 flex items-center gap-1.5 text-xs text-ink-500"><Clock3 size={13}/>{new Date(session.scheduledAt).toLocaleString()} · {session.durationMinutes} min</p></div><span className="rounded-full bg-violet-50 px-2 py-1 text-[10px] font-semibold uppercase text-violet-700">Scheduled</span></div>{session.agenda && <p className="mt-3 text-sm text-ink-600">{session.agenda}</p>}<div className="mt-3 flex gap-2"><Button variant="accent" onClick={() => { setSelected(session); setNotes(''); }}><CheckCircle2 size={14}/> Complete</Button><Button variant="ghost" onClick={() => cancel(session._id)}>Cancel</Button></div></article>)}</div>}</section>
     </div>
-  );
+    <section className="rounded-2xl border border-ink-100 bg-paper p-5 shadow-card"><h2 className="mb-3 font-display font-semibold">Session history</h2><div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{sessions.filter((s) => s.status !== 'scheduled').map((session) => <article key={session._id} className="flex items-center gap-3 rounded-xl bg-ink-50 p-3"><span className={`grid h-9 w-9 place-items-center rounded-lg ${session.status === 'completed' ? 'bg-teal-100 text-teal-700' : 'bg-ink-200 text-ink-500'}`}><Video size={16}/></span><div className="min-w-0"><p className="truncate text-sm font-medium">{session.mentee?.firstName} {session.mentee?.lastName}</p><p className="text-xs text-ink-500">{new Date(session.scheduledAt).toLocaleDateString()} · {session.status}</p></div></article>)}</div></section>
+    <Modal open={!!selected} onClose={() => setSelected(null)} title="Complete session"><div className="space-y-4"><div className="flex items-center justify-between"><p className="text-sm text-ink-500">Capture useful notes for your mentorship progress record.</p><button type="button" disabled={summarizing} onClick={async () => { try { const res = await aiSummarize({ notes, topic: selected?.agenda }).unwrap(); if (res?.actionItems?.length) setNotes((prev) => `${prev ? prev + '\n\n' : ''}Action Items:\n${res.actionItems.map((i) => '• ' + i).join('\n')}`); } catch {} }} className="inline-flex items-center gap-1 rounded-lg bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-700 hover:bg-primary-100"><Sparkles size={12}/> {summarizing ? 'Drafting...' : 'AI Recap'}</button></div><textarea rows={5} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="What did you cover? What are the next steps?" className="w-full rounded-lg border border-ink-100 p-3 text-sm outline-none focus:border-violet-400"/><Button variant="accent" className="w-full" disabled={completing} onClick={finish}>Save notes & complete</Button></div></Modal>
+  </div>;
 }

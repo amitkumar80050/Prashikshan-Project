@@ -48,3 +48,9 @@ src/
 ## Next phase
 
 Phase 4 builds the React + Vite frontend that consumes this API.
+
+## Live industry projects
+
+The authenticated `/api/v1/projects` module supports the project marketplace, student applications and reviews, team membership, status history, task boards, milestones, project files, GitHub summaries, and final evaluations. Workspace reads and writes are limited to the owner, an authorized company/college manager or mentor, and accepted team members; public project details omit workspace content.
+
+Project uploads use Multer memory storage and Cloudinary authenticated delivery. Configure `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` to enable uploads. File metadata and signed delivery URLs are returned only to project workspace members.

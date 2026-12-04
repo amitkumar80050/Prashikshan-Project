@@ -19,11 +19,26 @@ function validateCreateGroupChat(req, res, next) {
 }
 
 function validateSendMessage(req, res, next) {
-  const { content, attachmentUrl } = req.body;
-  if (!content?.trim() && !attachmentUrl) {
+  const { content, attachmentUrl, attachment } = req.body;
+  if (!content?.trim() && !attachmentUrl && !attachment?.url) {
     return next(ApiError.badRequest('Validation failed', [{ field: 'content', message: 'Message content or attachment is required' }]));
+  }
+  if (content && content.length > 5000) {
+    return next(ApiError.badRequest('Validation failed', [{ field: 'content', message: 'Message cannot exceed 5000 characters' }]));
   }
   return next();
 }
 
-module.exports = { validateCreateDirectChat, validateCreateGroupChat, validateSendMessage };
+function validateCreateTeamChat(req, res, next) {
+  if (!req.params.teamId && !req.body.teamId) {
+    return next(ApiError.badRequest('Validation failed', [{ field: 'teamId', message: 'teamId is required' }]));
+  }
+  return next();
+}
+
+module.exports = {
+  validateCreateDirectChat,
+  validateCreateGroupChat,
+  validateSendMessage,
+  validateCreateTeamChat,
+};

@@ -29,8 +29,29 @@ export const studentApi = baseApi.injectEndpoints({
       invalidatesTags: ['StudentProfile'],
     }),
 
+    addExperience: builder.mutation({
+      query: (body) => ({ url: '/students/me/experience', method: 'POST', body }),
+      invalidatesTags: ['StudentProfile'],
+    }),
+    updateExperience: builder.mutation({
+      query: ({ experienceId, ...body }) => ({ url: `/students/me/experience/${experienceId}`, method: 'PATCH', body }),
+      invalidatesTags: ['StudentProfile'],
+    }),
+    removeExperience: builder.mutation({
+      query: (experienceId) => ({ url: `/students/me/experience/${experienceId}`, method: 'DELETE' }),
+      invalidatesTags: ['StudentProfile'],
+    }),
+    updateCareerGoal: builder.mutation({
+      query: (body) => ({ url: '/students/me/career-goal', method: 'PUT', body }),
+      invalidatesTags: ['StudentProfile'],
+    }),
+
     addSkill: builder.mutation({
       query: (body) => ({ url: '/students/me/skills', method: 'POST', body }),
+      invalidatesTags: ['StudentProfile'],
+    }),
+    updateSkill: builder.mutation({
+      query: ({ skillId, ...body }) => ({ url: `/students/me/skills/${skillId}`, method: 'PATCH', body }),
       invalidatesTags: ['StudentProfile'],
     }),
     removeSkill: builder.mutation({
@@ -47,8 +68,25 @@ export const studentApi = baseApi.injectEndpoints({
       invalidatesTags: ['StudentProfile'],
     }),
 
+    addCertification: builder.mutation({
+      query: (body) => ({ url: '/students/me/certifications', method: 'POST', body }),
+      invalidatesTags: ['StudentProfile'],
+    }),
+    updateCertification: builder.mutation({
+      query: ({ certificationId, ...body }) => ({ url: `/students/me/certifications/${certificationId}`, method: 'PATCH', body }),
+      invalidatesTags: ['StudentProfile'],
+    }),
+    removeCertification: builder.mutation({
+      query: (certificationId) => ({ url: `/students/me/certifications/${certificationId}`, method: 'DELETE' }),
+      invalidatesTags: ['StudentProfile'],
+    }),
+
     uploadResume: builder.mutation({
       query: (formData) => ({ url: '/students/me/resume', method: 'POST', body: formData }),
+      invalidatesTags: ['StudentProfile'],
+    }),
+    deleteResume: builder.mutation({
+      query: () => ({ url: '/students/me/resume', method: 'DELETE' }),
       invalidatesTags: ['StudentProfile'],
     }),
 
@@ -58,6 +96,10 @@ export const studentApi = baseApi.injectEndpoints({
     }),
     addPortfolioProject: builder.mutation({
       query: (body) => ({ url: '/students/me/portfolio/projects', method: 'POST', body }),
+      invalidatesTags: ['StudentProfile'],
+    }),
+    updatePortfolioProject: builder.mutation({
+      query: ({ projectId, ...body }) => ({ url: `/students/me/portfolio/projects/${projectId}`, method: 'PATCH', body }),
       invalidatesTags: ['StudentProfile'],
     }),
     removePortfolioProject: builder.mutation({
@@ -76,6 +118,10 @@ export const studentApi = baseApi.injectEndpoints({
     getStudentById: builder.query({
       query: (id) => `/students/${id}`,
     }),
+    updateStudentStatus: builder.mutation({
+      query: ({ id, ...body }) => ({ url: `/students/${id}`, method: 'PATCH', body }),
+      invalidatesTags: ['Students', 'StudentProfile'],
+    }),
   }),
 });
 
@@ -86,15 +132,26 @@ export const {
   useAddEducationMutation,
   useUpdateEducationMutation,
   useRemoveEducationMutation,
+  useAddExperienceMutation,
+  useUpdateExperienceMutation,
+  useRemoveExperienceMutation,
+  useUpdateCareerGoalMutation,
   useAddSkillMutation,
+  useUpdateSkillMutation,
   useRemoveSkillMutation,
   useAddAchievementMutation,
   useRemoveAchievementMutation,
+  useAddCertificationMutation,
+  useUpdateCertificationMutation,
+  useRemoveCertificationMutation,
   useUploadResumeMutation,
+  useDeleteResumeMutation,
   useUpdatePortfolioLinksMutation,
   useAddPortfolioProjectMutation,
+  useUpdatePortfolioProjectMutation,
   useRemovePortfolioProjectMutation,
   useSyncGithubMutation,
   useListStudentsQuery,
   useGetStudentByIdQuery,
+  useUpdateStudentStatusMutation,
 } = studentApi;

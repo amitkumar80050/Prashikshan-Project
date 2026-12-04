@@ -46,7 +46,7 @@ exports.applyToJob = catchAsync(async (req, res) => {
 });
 
 exports.listApplications = catchAsync(async (req, res) => {
-  const { items, meta } = await jobService.listApplicationsForJob(req.params.jobId, req.query);
+  const { items, meta } = await jobService.listApplicationsForJob(req.params.jobId, req.query, req.tenantFilter);
   sendSuccess(res, { message: 'Applications list', data: items, meta });
 });
 
@@ -55,29 +55,66 @@ exports.updateApplicationStatus = catchAsync(async (req, res) => {
     req.params.applicationId,
     req.body.status,
     req.user.id,
-    req.body.note
+    req.body.note,
+    req.tenantFilter,
+    req.body.expectedStatus
   );
   sendSuccess(res, { message: 'Application status updated', data: application });
 });
 
+exports.addRecruiterNote = catchAsync(async (req, res) => {
+  const note = await jobService.addRecruiterNote(req.params.applicationId, req.body.text, req.user.id, req.tenantFilter);
+  sendSuccess(res, { statusCode: 201, message: 'Recruiter note added', data: note });
+});
+
+exports.assignRecruitmentAssessment = catchAsync(async (req, res) => {
+  const application = await jobService.assignRecruitmentAssessment(
+    req.params.applicationId, req.body, req.user.id, req.tenantFilter, req.body.expectedStatus
+  );
+  sendSuccess(res, { statusCode: 201, message: 'Assessment assigned', data: application });
+});
+
+exports.submitRecruitmentAssessment = catchAsync(async (req, res) => {
+  const student = await Student.findOne({ user: req.user._id });
+  if (!student) throw ApiError.badRequest('Complete your student profile before submitting an assessment');
+  const application = await jobService.submitRecruitmentAssessment(
+    req.params.applicationId, student._id, { ...req.body, userId: req.user.id }
+  );
+  sendSuccess(res, { message: 'Assessment submitted', data: application });
+});
+
+exports.reviewRecruitmentAssessment = catchAsync(async (req, res) => {
+  const application = await jobService.reviewRecruitmentAssessment(
+    req.params.applicationId, req.body, req.user.id, req.tenantFilter
+  );
+  sendSuccess(res, { message: 'Assessment reviewed', data: application });
+});
+
 exports.rankApplications = catchAsync(async (req, res) => {
-  const ranked = await jobService.rankApplicationsForJob(req.params.jobId);
+  const ranked = await jobService.rankApplicationsForJob(req.params.jobId, req.tenantFilter);
   sendSuccess(res, { message: 'Candidates ranked', data: ranked });
 });
 
 exports.issueOffer = catchAsync(async (req, res) => {
-  const application = await jobService.issueOffer(req.params.applicationId, req.body, req.user.id);
+  const application = await jobService.issueOffer(req.params.applicationId, req.body, req.user.id, req.tenantFilter);
   sendSuccess(res, { message: 'Offer issued', data: application });
 });
 
 exports.respondToOffer = catchAsync(async (req, res) => {
-  const application = await jobService.respondToOffer(req.params.applicationId, req.user.id, req.body.response);
+  const student = await Student.findOne({ user: req.user._id });
+  if (!student) throw ApiError.badRequest('Complete your student profile before responding to an offer');
+  const application = await jobService.respondToOffer(req.params.applicationId, student._id, req.body.response, req.user._id);
   sendSuccess(res, { message: 'Offer response recorded', data: application });
 });
 
 exports.placementStats = catchAsync(async (req, res) => {
   const stats = await jobService.getPlacementStats(req.tenantFilter);
   sendSuccess(res, { message: 'Placement statistics', data: stats });
+});
+
+exports.recruitmentAnalytics = catchAsync(async (req, res) => {
+  const analytics = await jobService.getRecruitmentAnalytics(req.params.jobId, req.tenantFilter);
+  sendSuccess(res, { message: 'Recruitment pipeline analytics', data: analytics });
 });
 
 exports.myApplications = catchAsync(async (req, res) => {

@@ -1,0 +1,39 @@
+{
+  "actions": {
+    "save": "सहेजें",
+    "saved": "सहेजा गया",
+    "cancel": "रद्द करें",
+    "submit": "जमा करें",
+    "delete": "हटाएं",
+    "edit": "संपादित करें",
+    "search": "खोजें",
+    "filter": "फ़िल्टर",
+    "apply": "लागू करें",
+    "close": "बंद करें",
+    "back": "वापस",
+    "next": "अगला",
+    "previous": "पिछला",
+    "confirm": "पुष्टि करें",
+    "viewDetails": "विवरण देखें",
+    "loading": "लोड हो रहा है…",
+    "allSystemsOperational": "सभी प्रणालियाँ चालू हैं"
+  },
+  "theme": {
+    "appearance": "दिखावट",
+    "light": "लाइट",
+    "dark": "डार्क",
+    "system": "सिस्टम",
+    "systemDescription": "\"सिस्टम\" स्वचालित रूप से आपके ऑपरेटिंग सिस्टम थीम का पालन करता है।"
+  },
+  "states": {
+    "loading": "सामग्री लोड हो रही है…",
+    "empty": "कोई आइटम नहीं मिला",
+    "error": "कुछ गलत हो गया",
+    "permissionDenied": "अनुमति अस्वीकृत",
+    "offline": "आप ऑफ़लाइन प्रतीत होते हैं"
+  },
+  "accessibility": {
+    "skipToContent": "मुख्य सामग्री पर जाएं",
+    "languageChanged": "भाषा {{language}} में बदल दी गई"
+  }
+}

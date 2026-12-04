@@ -21,6 +21,8 @@ module.exports = {
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
 
   mongoUri: process.env.MONGO_URI,
+  libreTranslateUrl: (process.env.LIBRETRANSLATE_URL || 'https://libretranslate.com').replace(/\/+$/, ''),
+  libreTranslateApiKey: process.env.LIBRETRANSLATE_API_KEY || '',
 
   jwt: {
     accessSecret: process.env.JWT_ACCESS_SECRET,

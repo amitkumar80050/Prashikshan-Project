@@ -18,9 +18,9 @@ const applicationSchema = new Schema(
     status: {
       type: String,
       enum: [
-        'applied', 'under_review', 'shortlisted', 'interview_scheduled',
-        'interview_completed', 'offered', 'offer_accepted', 'offer_declined',
-        'rejected', 'withdrawn', 'placed',
+        'applied', 'under_review', 'shortlisted', 'assessment_pending', 'assessment_completed',
+        'interview_scheduled', 'interview_completed', 'selected', 'offered', 'offer_accepted',
+        'offer_declined', 'joining', 'placed', 'rejected', 'withdrawn',
       ],
       default: 'applied',
       index: true,
@@ -34,12 +34,39 @@ const applicationSchema = new Schema(
       },
     ],
 
+    recruiterNotes: [{
+      author: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+      text: { type: String, required: true, trim: true, maxlength: 3000 },
+      createdAt: { type: Date, default: Date.now },
+    }],
+
+    recruitmentAssessment: {
+      title: String,
+      instructions: String,
+      dueAt: Date,
+      status: { type: String, enum: ['not_assigned', 'assigned', 'submitted', 'reviewed'], default: 'not_assigned' },
+      submissionUrl: String,
+      submissionText: String,
+      assignedBy: { type: Schema.Types.ObjectId, ref: 'User' },
+      assignedAt: Date,
+      submittedAt: Date,
+      score: { type: Number, min: 0, max: 100 },
+      feedback: String,
+      reviewedBy: { type: Schema.Types.ObjectId, ref: 'User' },
+      reviewedAt: Date,
+    },
+
     // AI candidate ranking (heuristic now; swapped for a real model call in Phase 16)
     aiRankScore: { type: Number, min: 0, max: 100 },
     aiRankDetails: {
       matchedSkills: [String],
       missingSkills: [String],
       cgpaFactor: Number,
+      experienceFactor: Number,
+      educationFactor: Number,
+      resumeEvidence: Boolean,
+      explanation: [String],
+      evidence: [String],
       computedAt: Date,
     },
 

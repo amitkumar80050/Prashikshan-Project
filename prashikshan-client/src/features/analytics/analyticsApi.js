@@ -11,11 +11,19 @@ export const analyticsApi = baseApi.injectEndpoints({
       transformResponse: (response) => response.data,
     }),
     getStudentPerformance: builder.query({
-      query: () => '/analytics/student/performance',
+      query: (params) => ({ url: '/analytics/student/performance', params }),
       transformResponse: (response) => response.data,
     }),
     getCompanyAnalytics: builder.query({
-      query: () => '/analytics/company',
+      query: (params) => ({ url: '/analytics/company', params }),
+      transformResponse: (response) => response.data,
+    }),
+    getCollegeAnalytics: builder.query({
+      query: (params) => ({ url: '/analytics/college', params }),
+      transformResponse: (response) => response.data,
+    }),
+    getTrainerAnalytics: builder.query({
+      query: (params) => ({ url: '/analytics/trainer', params }),
       transformResponse: (response) => response.data,
     }),
     getAiReports: builder.query({
@@ -23,7 +31,7 @@ export const analyticsApi = baseApi.injectEndpoints({
       transformResponse: (response) => response.data,
     }),
     getAdminReports: builder.query({
-      query: () => '/analytics/admin-reports',
+      query: (params) => ({ url: '/analytics/admin-reports', params }),
       transformResponse: (response) => response.data,
     }),
   }),
@@ -34,6 +42,8 @@ export const {
   useGetInternshipAnalyticsQuery,
   useGetStudentPerformanceQuery,
   useGetCompanyAnalyticsQuery,
+  useGetCollegeAnalyticsQuery,
+  useGetTrainerAnalyticsQuery,
   useGetAiReportsQuery,
   useGetAdminReportsQuery,
 } = analyticsApi;

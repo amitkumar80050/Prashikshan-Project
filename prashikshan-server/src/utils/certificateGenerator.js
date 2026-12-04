@@ -32,10 +32,10 @@ async function uploadBufferToCloudinary(buffer, folder, resourceType = 'image') 
 async function generateQrCode(verificationUrl) {
   const buffer = await QRCode.toBuffer(verificationUrl, { width: 300, margin: 1 });
   const uploadResult = await uploadBufferToCloudinary(buffer, 'prashikshan/certificates/qr', 'image');
-  return uploadResult.secure_url;
+  return { buffer, url: uploadResult.secure_url };
 }
 
-function generatePdfBuffer({ studentName, title, type, certificateNumber, issuedAt, qrCodeUrl }) {
+function generatePdfBuffer({ studentName, title, type, certificateNumber, issuedAt, qrCodeBuffer }) {
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ size: 'A4', layout: 'landscape', margin: 50 });
     const chunks = [];
@@ -61,6 +61,12 @@ function generatePdfBuffer({ studentName, title, type, certificateNumber, issued
     doc.text(`Certificate No: ${certificateNumber}`, 60, doc.page.height - 100);
     doc.text(`Issued: ${new Date(issuedAt).toLocaleDateString()}`, 60, doc.page.height - 85);
 
+    doc.image(qrCodeBuffer, doc.page.width - 150, doc.page.height - 155, { width: 100 });
+    doc.fontSize(8).text('Scan to verify', doc.page.width - 150, doc.page.height - 50, {
+      width: 100,
+      align: 'center',
+    });
+
     doc.end();
   });
 }
@@ -71,26 +77,39 @@ function generatePdfBuffer({ studentName, title, type, certificateNumber, issued
  * certs, etc.). Returns everything needed to populate the shared
  * Certificate model.
  */
-async function issueCertificate({ studentName, title, type, referenceId, clientUrl }) {
-  const certificateNumber = generateCertificateNumber();
-  const verificationHash = generateVerificationHash({ certificateNumber, referenceId, type, issuedAt: Date.now() });
+async function issueCertificate({
+  studentName,
+  title,
+  type,
+  referenceId,
+  clientUrl,
+  certificateNumber = generateCertificateNumber(),
+  issuedAt = new Date(),
+}) {
+  const verificationHash = generateVerificationHash({
+    certificateNumber,
+    referenceId,
+    type,
+    issuedAt: issuedAt.getTime(),
+  });
   const verificationUrl = `${clientUrl}/verify-certificate/${certificateNumber}`;
 
-  const qrCodeUrl = await generateQrCode(verificationUrl);
+  const qrCode = await generateQrCode(verificationUrl);
   const pdfBuffer = await generatePdfBuffer({
     studentName,
     title,
     type,
     certificateNumber,
-    issuedAt: new Date(),
-    qrCodeUrl,
+    issuedAt,
+    qrCodeBuffer: qrCode.buffer,
   });
   const pdfUpload = await uploadBufferToCloudinary(pdfBuffer, 'prashikshan/certificates/pdf', 'raw');
 
   return {
     certificateNumber,
+    issuedAt,
     verificationHash,
-    qrCodeUrl,
+    qrCodeUrl: qrCode.url,
     pdfUrl: pdfUpload.secure_url,
   };
 }

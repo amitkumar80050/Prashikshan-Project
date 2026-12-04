@@ -1,0 +1,36 @@
+{
+  "title": "Account & Workspace Settings",
+  "subtitle": "Manage your account security, appearance, language, and notification preferences.",
+  "security": {
+    "title": "Security & Password",
+    "subtitle": "Edit your password or set a direct password if you registered via Google.",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm New Password",
+    "helperText": "Must be at least 8 characters long.",
+    "updateButton": "Update Password",
+    "updating": "Updating password…",
+    "success": "Password updated successfully."
+  },
+  "appearance": {
+    "title": "Appearance",
+    "subtitle": "Choose your preferred workspace theme."
+  },
+  "language": {
+    "title": "Language",
+    "subtitle": "Select your preferred interface language for courses and platform navigation.",
+    "selectorLabel": "Select Platform Language",
+    "platformLanguage": "Platform Language"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Choose how you want to be notified of updates.",
+    "email": "Email notifications",
+    "emailDesc": "Receive updates via email",
+    "push": "Push notifications",
+    "pushDesc": "Browser/device push alerts",
+    "inApp": "In-app notifications",
+    "inAppDesc": "Notification bell in the header"
+  },
+  "saved": "Settings saved."
+}

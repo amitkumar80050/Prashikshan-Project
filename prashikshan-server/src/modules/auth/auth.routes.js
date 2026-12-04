@@ -7,6 +7,8 @@ const { verifyCsrfToken } = require('../../middlewares/csrf');
 const router = express.Router();
 
 router.post('/register', authLimiter, authController.register);
+router.post('/verify-registration-otp', authLimiter, authController.verifyRegistrationOtp);
+router.post('/resend-registration-otp', authLimiter, authController.resendRegistrationOtp);
 router.post('/login', authLimiter, authController.login);
 router.post('/logout', authenticate, verifyCsrfToken, authController.logout);
 router.post('/refresh-token', verifyCsrfToken, authController.refreshToken);

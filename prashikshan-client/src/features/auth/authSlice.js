@@ -38,4 +38,9 @@ const authSlice = createSlice({
 });
 
 export const { setCredentials, logout } = authSlice.actions;
+
+export const selectCurrentUser = (state) => state.auth?.user;
+export const selectIsAuthenticated = (state) => state.auth?.isAuthenticated;
+export const selectAccessToken = (state) => state.auth?.accessToken;
+
 export default authSlice.reducer;

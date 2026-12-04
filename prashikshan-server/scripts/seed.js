@@ -179,7 +179,7 @@ async function seed() {
     { individualHooks: true } // ensures pre-save password hashing runs per-doc
   );
 
-  await Student.insertMany(
+  const students = await Student.insertMany(
     studentUsers.map((u, i) => ({
       user: u._id,
       college: college._id,
@@ -254,7 +254,7 @@ async function seed() {
     courseId: course._id,
     name: "Web Development Cohort 2026",
     trainerId: trainer._id,
-    studentIds: studentUsers.map((student) => student._id),
+    studentIds: students.map((student) => student._id),
     startDate: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000),
     endDate: new Date(Date.now() + 76 * 24 * 60 * 60 * 1000),
     status: "ongoing",
@@ -274,7 +274,7 @@ async function seed() {
   });
 
   const progress = await CourseProgress.create({
-    studentId: studentUsers[0]._id,
+    studentId: students[0]._id,
     courseId: course._id,
     batchId: batch._id,
     percentComplete: 67,
@@ -284,7 +284,7 @@ async function seed() {
   await progress.save();
 
   await TrainingCertificate.create({
-    studentId: studentUsers[1]._id,
+    studentId: students[1]._id,
     courseId: course._id,
     batchId: batch._id,
     certificateNumber: "TRAIN-2026-WEB-001",

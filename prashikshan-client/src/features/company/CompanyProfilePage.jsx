@@ -1,84 +1,65 @@
-import { useState, useEffect } from 'react';
-import { ShieldCheck, Clock } from 'lucide-react';
-import useAuth from '../../hooks/useAuth';
-import { useGetCompanyQuery, useUpdateCompanyProfileMutation } from './companyApi';
-import Button from '../../components/Button';
-import { SkeletonText } from '../../components/ui/Skeleton';
+import { useState } from 'react';
+import {
+  useGetMyCompanyQuery,
+  useUpdateCompanyProfileMutation,
+  useSubmitCompanyVerificationMutation,
+} from './companyApi';
+import CompanyForm from '../../components/company/CompanyForm';
+import Toast from '../../components/Toast';
 
 export default function CompanyProfilePage() {
-  const { user } = useAuth();
-  const { data, isLoading } = useGetCompanyQuery(user?.company, { skip: !user?.company });
+  const { data: res, isLoading } = useGetMyCompanyQuery();
+  const company = res?.data;
   const [updateProfile, { isLoading: saving }] = useUpdateCompanyProfileMutation();
-  const [form, setForm] = useState({ name: '', industry: '', size: 'small', website: '', description: '', city: '' });
+  const [submitVerification, { isLoading: verifying }] = useSubmitCompanyVerificationMutation();
+  const [toast, setToast] = useState(null);
 
-  useEffect(() => {
-    if (data?.data) {
-      const c = data.data;
-      setForm({
-        name: c.name || '',
-        industry: c.industry || '',
-        size: c.size || 'small',
-        website: c.website || '',
-        description: c.description || '',
-        city: c.headquarters?.city || '',
-      });
+  if (isLoading) {
+    return <div className="h-64 animate-pulse rounded-2xl bg-ink-100 dark:bg-ink-800" />;
+  }
+
+  if (!company) {
+    return (
+      <div className="rounded-2xl border border-ink-200 bg-white p-8 text-center dark:border-ink-800 dark:bg-ink-900">
+        <p className="text-sm text-ink-500">No company profile linked to your account yet.</p>
+      </div>
+    );
+  }
+
+  const handleSave = async (payload) => {
+    try {
+      await updateProfile({ id: company._id, ...payload }).unwrap();
+      setToast({ message: 'Company profile updated', type: 'success' });
+    } catch (err) {
+      setToast({ message: err?.data?.message || 'Could not update profile', type: 'error' });
     }
-  }, [data]);
+  };
 
-  if (!user?.company) return <p className="text-sm text-ink-400">No company linked to your account yet.</p>;
-  if (isLoading) return <SkeletonText lines={8} />;
-
-  const company = data?.data;
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    await updateProfile({
-      id: user.company,
-      name: form.name,
-      industry: form.industry,
-      size: form.size,
-      website: form.website,
-      description: form.description,
-      headquarters: { ...company.headquarters, city: form.city },
-    }).unwrap();
+  const handleVerify = async (payload) => {
+    try {
+      await submitVerification({ id: company._id, ...payload }).unwrap();
+      setToast({ message: 'Verification documents submitted for review', type: 'success' });
+    } catch (err) {
+      setToast({ message: err?.data?.message || 'Verification submission failed', type: 'error' });
+    }
   };
 
   return (
-    <div className="max-w-xl">
-      <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Company Profile</h1>
-        {company.isVerified ? (
-          <span className="flex items-center gap-1 rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700 dark:bg-green-900/20 dark:text-green-400">
-            <ShieldCheck size={13} /> Verified
-          </span>
-        ) : (
-          <span className="flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700 dark:bg-amber-900/20 dark:text-amber-400">
-            <Clock size={13} /> Pending verification
-          </span>
-        )}
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-display text-2xl font-bold text-ink-900 dark:text-white">Company Profile & Verification</h1>
+        <p className="mt-1 text-sm text-ink-500">
+          Manage your employer branding, culture overview, and official business verification status.
+        </p>
       </div>
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <input placeholder="Company name" required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-          className="w-full rounded-card border border-ink-100 px-3 py-2 text-sm dark:border-ink-800 dark:bg-ink-900" />
-        <div className="flex gap-3">
-          <input placeholder="Industry" value={form.industry} onChange={(e) => setForm((f) => ({ ...f, industry: e.target.value }))}
-            className="w-full rounded-card border border-ink-100 px-3 py-2 text-sm dark:border-ink-800 dark:bg-ink-900" />
-          <select value={form.size} onChange={(e) => setForm((f) => ({ ...f, size: e.target.value }))}
-            className="w-full rounded-card border border-ink-100 px-3 py-2 text-sm dark:border-ink-800 dark:bg-ink-900">
-            {['startup', 'small', 'medium', 'large', 'enterprise'].map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
-        </div>
-        <input placeholder="Website" value={form.website} onChange={(e) => setForm((f) => ({ ...f, website: e.target.value }))}
-          className="w-full rounded-card border border-ink-100 px-3 py-2 text-sm dark:border-ink-800 dark:bg-ink-900" />
-        <input placeholder="Headquarters city" value={form.city} onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))}
-          className="w-full rounded-card border border-ink-100 px-3 py-2 text-sm dark:border-ink-800 dark:bg-ink-900" />
-        <textarea placeholder="Description" rows={4} value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-          className="w-full rounded-card border border-ink-100 px-3 py-2 text-sm dark:border-ink-800 dark:bg-ink-900" />
-        <Button type="submit" variant="accent" disabled={saving}>
-          {saving ? 'Saving…' : 'Save changes'}
-        </Button>
-      </form>
+      <CompanyForm
+        company={company}
+        onSave={handleSave}
+        onVerify={handleVerify}
+        saving={saving}
+        verifying={verifying}
+      />
+      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
     </div>
   );
 }

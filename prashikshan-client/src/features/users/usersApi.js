@@ -1,4 +1,4 @@
-﻿import { baseApi } from '../../app/api/baseApi';
+import { baseApi } from '../../app/api/baseApi';
 
 export const usersApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -55,6 +55,9 @@ export const usersApi = baseApi.injectEndpoints({
       query: (body) => ({ url: '/users/me/settings', method: 'PATCH', body }),
       invalidatesTags: ['MySettings'],
     }),
+    changePassword: builder.mutation({
+      query: (body) => ({ url: '/users/me/change-password', method: 'PATCH', body }),
+    }),
   }),
 });
 
@@ -72,4 +75,6 @@ export const {
   useUploadMyAvatarMutation,
   useGetMySettingsQuery,
   useUpdateMySettingsMutation,
+  useChangePasswordMutation,
 } = usersApi;
+

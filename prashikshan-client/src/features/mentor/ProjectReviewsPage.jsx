@@ -6,14 +6,16 @@ import StatusBadge from '../../components/StatusBadge';
 
 function ProjectRow({ project }) {
   const [open, setOpen] = useState(false);
-  const [summary, setSummary] = useState('');
-  const [recommendation, setRecommendation] = useState('on_track');
+  const [comments, setComments] = useState('');
+  const [rating, setRating] = useState(5);
+  const [suggestedImprovements, setSuggestedImprovements] = useState('');
   const [reviewProject, { isLoading }] = useReviewProjectMutation();
   const { data: reviews = [] } = useGetProjectReviewsQuery(project._id, { skip: !open });
 
   const handleSubmit = async () => {
-    await reviewProject({ projectId: project._id, summary, recommendation }).unwrap();
-    setSummary('');
+    await reviewProject({ projectId: project._id, rating: Number(rating), comments, suggestedImprovements }).unwrap();
+    setComments('');
+    setSuggestedImprovements('');
     setOpen(false);
   };
 
@@ -34,10 +36,11 @@ function ProjectRow({ project }) {
           {reviews.map((r) => (
             <div key={r._id} className="text-sm">
               <div className="flex items-center gap-2">
-                <StatusBadge status={r.recommendation} />
+                <StatusBadge status={`${r.rating} / 5`} />
                 <span className="text-ink-300">{new Date(r.createdAt).toLocaleDateString()}</span>
               </div>
-              <p className="text-ink-700">{r.summary}</p>
+              <p className="text-ink-700">{r.comments}</p>
+              {r.suggestedImprovements && <p className="mt-1 text-xs text-ink-500">Next steps: {r.suggestedImprovements}</p>}
             </div>
           ))}
         </div>
@@ -46,22 +49,21 @@ function ProjectRow({ project }) {
       <Modal open={open} onClose={() => setOpen(false)} title={`Review: ${project.title}`}>
         <div className="space-y-4">
           <textarea
-            value={summary}
-            onChange={(e) => setSummary(e.target.value)}
+            value={comments}
+            onChange={(e) => setComments(e.target.value)}
             rows={4}
-            placeholder="Review summary"
+            placeholder="Review summary and specific feedback"
             className="w-full rounded-card border border-ink-100 px-3 py-2 text-sm outline-none focus:border-ink-500"
           />
           <select
-            value={recommendation}
-            onChange={(e) => setRecommendation(e.target.value)}
+            value={rating}
+            onChange={(e) => setRating(e.target.value)}
             className="w-full rounded-card border border-ink-100 px-3 py-2 text-sm outline-none focus:border-ink-500"
           >
-            <option value="on_track">On track</option>
-            <option value="needs_attention">Needs attention</option>
-            <option value="at_risk">At risk</option>
+            {[5, 4, 3, 2, 1].map((value) => <option key={value} value={value}>{value} / 5 stars</option>)}
           </select>
-          <Button variant="accent" className="w-full" disabled={!summary || isLoading} onClick={handleSubmit}>
+          <textarea value={suggestedImprovements} onChange={(e) => setSuggestedImprovements(e.target.value)} rows={2} placeholder="Suggested next steps (optional)" className="w-full rounded-card border border-ink-100 px-3 py-2 text-sm outline-none focus:border-ink-500" />
+          <Button variant="accent" className="w-full" disabled={!comments.trim() || isLoading} onClick={handleSubmit}>
             Submit review
           </Button>
         </div>

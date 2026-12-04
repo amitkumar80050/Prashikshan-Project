@@ -15,7 +15,7 @@ export default function ForumThreadPage() {
 
   const handleReply = async (e) => {
     e.preventDefault();
-    await createPost({ threadId, body: reply }).unwrap();
+    await createPost({ threadId, content: reply }).unwrap();
     setReply('');
   };
 
@@ -23,7 +23,7 @@ export default function ForumThreadPage() {
     <div className="max-w-2xl">
       <h1 className="mb-1 font-display text-2xl font-semibold text-ink-900">{thread.title}</h1>
       <p className="mb-6 text-sm text-ink-500">
-        Started by {thread.createdBy?.name} · {thread.category}
+        Started by {[thread.author?.firstName, thread.author?.lastName].filter(Boolean).join(' ') || 'Unknown'} · {thread.category}
       </p>
       <p className="mb-6 whitespace-pre-line text-ink-700">{thread.body}</p>
 
@@ -33,8 +33,8 @@ export default function ForumThreadPage() {
         ) : (
           posts.map((post) => (
             <div key={post._id} className="rounded-card border border-ink-100 bg-paper p-4 shadow-card">
-              <p className="mb-1 text-sm font-medium text-ink-900">{post.authorId?.name}</p>
-              <p className="text-sm text-ink-700">{post.body}</p>
+              <p className="mb-1 text-sm font-medium text-ink-900">{[post.author?.firstName, post.author?.lastName].filter(Boolean).join(' ') || 'Unknown'}</p>
+              <p className="text-sm text-ink-700">{post.content}</p>
               <p className="mt-1 text-xs text-ink-300">{new Date(post.createdAt).toLocaleString()}</p>
             </div>
           ))

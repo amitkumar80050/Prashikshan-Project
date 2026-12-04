@@ -13,6 +13,6 @@ exports.getCandidateProfile = catchAsync(async (req, res) => {
 });
 
 exports.getCandidateApplications = catchAsync(async (req, res) => {
-  const applications = await candidateService.getCandidateApplications(req.params.studentId);
+  const applications = await candidateService.getCandidateApplications(req.params.studentId, req.tenantFilter);
   sendSuccess(res, { message: 'Candidate applications', data: applications });
 });

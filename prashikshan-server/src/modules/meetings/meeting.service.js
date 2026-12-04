@@ -2,18 +2,28 @@ const Meeting = require('../../models/Meeting');
 const ApiError = require('../../shared/ApiError');
 const notificationService = require('../notifications/notification.service');
 const User = require('../../models/User');
+const Batch = require('../../models/Batch');
+const Student = require('../../models/Student');
 
-exports.schedule = async (hostId, { title, participantIds = [], scheduledAt, durationMinutes, notes }) => {
+exports.schedule = async (hostId, { title, participantIds = [], scheduledAt, durationMinutes, notes, batchId }) => {
+  let resolvedParticipantIds = participantIds;
+  if (batchId) {
+    const batch = await Batch.findOne({ _id: batchId, trainerId: hostId });
+    if (!batch) throw ApiError.notFound('Batch not found');
+    const students = await Student.find({ _id: { $in: batch.studentIds } }).select('user');
+    resolvedParticipantIds = students.map((student) => student.user.toString());
+  }
   const meeting = await Meeting.create({
     title,
     host: hostId,
-    participants: participantIds,
+    participants: resolvedParticipantIds,
+    batchId,
     scheduledAt,
     durationMinutes,
     notes,
   });
 
-  const participants = await User.find({ _id: { $in: participantIds } });
+  const participants = await User.find({ _id: { $in: resolvedParticipantIds } });
   await Promise.all(
     participants.map((p) =>
       notificationService.create({

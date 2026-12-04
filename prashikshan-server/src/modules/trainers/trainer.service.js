@@ -1,20 +1,30 @@
 const Trainer = require('../../models/Trainer');
 const ApiError = require('../../shared/ApiError');
 
-exports.createTrainer = async (userId, data) => Trainer.create({ ...data, user: userId });
-
-exports.getMyTrainerProfile = async (userId) => {
-  const trainer = await Trainer.findOne({ user: userId }).populate('assignedBatches');
-  if (!trainer) throw new ApiError(404, 'Trainer profile not found');
-  return trainer;
+exports.createTrainer = async (userId, data) => {
+  const { expertise, bio, experienceYears, linkedin, institute } = data;
+  return Trainer.create({ user: userId, expertise, bio, experienceYears, linkedin, institute });
 };
 
+exports.getMyTrainerProfile = async (userId) => Trainer.findOneAndUpdate(
+  { user: userId },
+  { $setOnInsert: { user: userId } },
+  { new: true, upsert: true, runValidators: true }
+).populate('assignedBatches');
+
 exports.updateTrainerProfile = async (userId, data) => {
-  const trainer = await Trainer.findOneAndUpdate({ user: userId }, { $set: data }, {
+  const { expertise, bio, experienceYears, linkedin, institute } = data;
+  const update = {};
+  if (expertise !== undefined) update.expertise = expertise;
+  if (bio !== undefined) update.bio = bio;
+  if (experienceYears !== undefined) update.experienceYears = experienceYears;
+  if (linkedin !== undefined) update.linkedin = linkedin;
+  if (institute !== undefined) update.institute = institute;
+  const trainer = await Trainer.findOneAndUpdate({ user: userId }, { $set: update }, {
     new: true,
     runValidators: true,
   });
-  if (!trainer) throw new ApiError(404, 'Trainer profile not found');
+  if (!trainer) throw ApiError.notFound('Trainer profile not found');
   return trainer;
 };
 

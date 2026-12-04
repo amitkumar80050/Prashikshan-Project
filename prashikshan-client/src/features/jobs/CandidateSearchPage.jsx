@@ -1,12 +1,10 @@
 import { useState } from 'react';
-import { Search } from 'lucide-react';
 import { useSearchCandidatesQuery } from './jobApi';
 import DataTable from '../../components/DataTable';
-import StatusBadge from '../../components/StatusBadge';
 
 export default function CandidateSearchPage() {
   const [filters, setFilters] = useState({ skills: '', minCgpa: '', department: '' });
-  const { data, isLoading } = useSearchCandidatesQuery({
+  const { data, isLoading, isError, refetch } = useSearchCandidatesQuery({
     ...(filters.skills && { skills: filters.skills }),
     ...(filters.minCgpa && { minCgpa: filters.minCgpa }),
     ...(filters.department && { department: filters.department }),
@@ -15,11 +13,12 @@ export default function CandidateSearchPage() {
   });
 
   const columns = [
-    { key: 'rollNumber', label: 'Roll number' },
+    { key: 'candidate', label: 'Candidate', render: (row) => `${row.user?.firstName || ''} ${row.user?.lastName || ''}`.trim() || 'Candidate' },
+    { key: 'enrollmentNumber', label: 'Enrollment' },
     { key: 'department', label: 'Department' },
     { key: 'cgpa', label: 'CGPA' },
-    { key: 'skills', label: 'Skills', render: (row) => (row.skills || []).slice(0, 3).join(', ') },
-    { key: 'placementStatus', label: 'Status', render: (row) => <StatusBadge status={row.placementStatus} /> },
+    { key: 'skills', label: 'Skills', render: (row) => (row.skills || []).slice(0, 3).map((skill) => skill.name).filter(Boolean).join(', ') },
+    { key: 'resume', label: 'Resume', render: (row) => row.resume?.url ? 'Available' : 'Not added' },
   ];
 
   return (
@@ -48,7 +47,13 @@ export default function CandidateSearchPage() {
         />
       </div>
 
-      <DataTable columns={columns} rows={data?.items || []} meta={data?.meta} isLoading={isLoading} />
+      {isError ? (
+        <p role="alert" className="border-y border-red-200 py-4 text-sm text-red-700">
+          Could not load candidates. <button type="button" onClick={refetch} className="font-semibold underline">Retry</button>
+        </p>
+      ) : (
+        <DataTable columns={columns} rows={data?.items || []} meta={data?.meta} isLoading={isLoading} />
+      )}
     </div>
   );
 }

@@ -20,4 +20,14 @@ function emitToChat(chatId, event, payload) {
   ioInstance.to(`chat:${chatId}`).emit(event, payload);
 }
 
-module.exports = { setIo, emitToUser, emitToChat };
+function emitToTeam(teamId, event, payload) {
+  if (!ioInstance) return;
+  ioInstance.to(`team:${teamId}`).emit(event, payload);
+}
+
+function getIo() {
+  return ioInstance;
+}
+
+module.exports = { setIo, getIo, emitToUser, emitToChat, emitToTeam };
+

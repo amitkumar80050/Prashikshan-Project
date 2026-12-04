@@ -1,4 +1,4 @@
-﻿const express = require('express');
+const express = require('express');
 const userController = require('./user.controller');
 const authenticate = require('../../middlewares/auth');
 const { authorize } = require('../../middlewares/auth');
@@ -19,6 +19,7 @@ router.patch('/me', validateUpdateProfile, userController.updateMe);
 router.post('/me/avatar', singleImageUpload('avatar'), userController.uploadMyAvatar);
 router.get('/me/settings', userController.getMySettings);
 router.patch('/me/settings', userController.updateMySettings);
+router.patch('/me/change-password', userController.changePassword);
 
 router.get('/', authorize('super_admin', 'college_admin', 'placement_officer'), validateListQuery, userController.list);
 router.get('/:id', userController.getById);

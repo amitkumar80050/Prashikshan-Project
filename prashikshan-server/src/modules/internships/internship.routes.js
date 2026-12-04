@@ -31,6 +31,11 @@ router.get('/applications/:applicationId/evaluation', internshipController.getEv
 
 router.get('/applications/:applicationId/timeline', internshipController.getTimeline);
 
+// --- Tracking Tasks ---
+router.get('/applications/:applicationId/tasks', internshipController.listTasks);
+router.post('/applications/:applicationId/tasks', internshipController.addTask);
+router.patch('/applications/:applicationId/tasks/:taskId', internshipController.updateTask);
+
 // --- Postings ---
 router.post('/', authorize('company_hr', 'recruiter'), validateCreateInternship, internshipController.create);
 router.get('/', internshipController.list); // public listing — no role check, deadline/status filtered in service

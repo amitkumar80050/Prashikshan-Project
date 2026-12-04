@@ -2,21 +2,19 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { useGetMyCoursesQuery, useCreateCourseMutation, useDeleteCourseMutation } from './trainerApi';
-import DataTable from '../../components/DataTable';
 import Button from '../../components/Button';
-import Modal from '../../components/Modal';
+import DataTable from '../../components/DataTable';
 import StatusBadge from '../../components/StatusBadge';
+import CourseForm from './CourseForm';
 
 export default function CoursesPage() {
   const [page, setPage] = useState(1);
-  const { data, isLoading } = useGetMyCoursesQuery({ page, limit: 10 });
+  const { data, isLoading, isError, error } = useGetMyCoursesQuery({ page, limit: 10 });
   const [createCourse, { isLoading: isCreating }] = useCreateCourseMutation();
   const [deleteCourse] = useDeleteCourseMutation();
 
   const [open, setOpen] = useState(false);
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [category, setCategory] = useState('');
+  const [actionMessage, setActionMessage] = useState('');
 
   const columns = [
     {
@@ -35,20 +33,23 @@ export default function CoursesPage() {
       key: 'actions',
       label: '',
       render: (row) => (
-        <Button variant="ghost" onClick={() => deleteCourse(row._id)}>
+        <Button variant="ghost" onClick={() => handleDelete(row)}>
           Delete
         </Button>
       ),
     },
   ];
 
-  const handleCreate = async (e) => {
-    e.preventDefault();
-    await createCourse({ title, description, category }).unwrap();
-    setOpen(false);
-    setTitle('');
-    setDescription('');
-    setCategory('');
+  const handleCreate = (course) => createCourse(course).unwrap();
+
+  const handleDelete = async (course) => {
+    if (!window.confirm(`Delete "${course.title}"?`)) return;
+    setActionMessage('');
+    try {
+      await deleteCourse(course._id).unwrap();
+    } catch (requestError) {
+      setActionMessage(requestError?.data?.message || 'Course could not be deleted.');
+    }
   };
 
   return (
@@ -60,36 +61,11 @@ export default function CoursesPage() {
         </Button>
       </div>
 
+      {actionMessage && <p role="alert" className="mb-3 text-sm text-red-600">{actionMessage}</p>}
+      {isError && <p role="alert" className="mb-3 text-sm text-red-600">{error?.data?.message || 'Could not load courses.'}</p>}
       <DataTable columns={columns} rows={data?.items || []} meta={data?.meta} onPageChange={setPage} isLoading={isLoading} />
 
-      <Modal open={open} onClose={() => setOpen(false)} title="Create a new course">
-        <form onSubmit={handleCreate} className="space-y-4">
-          <input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Course title"
-            required
-            className="w-full rounded-card border border-ink-100 px-3 py-2 text-sm outline-none focus:border-ink-500"
-          />
-          <input
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            placeholder="Category (e.g. Web Development)"
-            className="w-full rounded-card border border-ink-100 px-3 py-2 text-sm outline-none focus:border-ink-500"
-          />
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Description"
-            rows={3}
-            required
-            className="w-full rounded-card border border-ink-100 px-3 py-2 text-sm outline-none focus:border-ink-500"
-          />
-          <Button type="submit" variant="accent" className="w-full" disabled={isCreating}>
-            {isCreating ? 'Creating…' : 'Create course'}
-          </Button>
-        </form>
-      </Modal>
+      <CourseForm open={open} onClose={() => setOpen(false)} onCreate={handleCreate} isSaving={isCreating} />
     </div>
   );
 }

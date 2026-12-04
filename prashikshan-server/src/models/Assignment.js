@@ -13,6 +13,7 @@ const assignmentSchema = new Schema(
     maxMarks: { type: Number, default: 100 },
     dueDate: { type: Date, required: true, index: true },
     status: { type: String, enum: ['draft', 'published', 'closed'], default: 'draft', index: true },
+    deadlineReminderSent: { type: Boolean, default: false },
     createdBy: { type: Schema.Types.ObjectId, ref: 'User' },
   },
   { timestamps: true }

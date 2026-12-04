@@ -9,5 +9,6 @@ router.get('/verify/:certificateNumber', trainingCertificateController.verify); 
 
 router.use(authenticate);
 router.get('/mine', authorize('student'), trainingCertificateController.listMine);
+router.get('/course/:courseId', authorize('trainer'), trainingCertificateController.listForCourse);
 
 module.exports = router;

@@ -14,8 +14,10 @@ import Modal from '../../components/Modal';
 import InterviewScheduler from './InterviewScheduler';
 
 const NEXT_ACTIONS = {
-  applied: [{ label: 'Shortlist', status: 'shortlisted' }, { label: 'Reject', status: 'rejected' }],
+  applied: [{ label: 'Review', status: 'under_review' }, { label: 'Shortlist', status: 'shortlisted' }, { label: 'Reject', status: 'rejected' }],
+  under_review: [{ label: 'Shortlist', status: 'shortlisted' }, { label: 'Reject', status: 'rejected' }],
   shortlisted: [{ label: 'Schedule interview', action: 'interview' }],
+  interview_scheduled: [{ label: 'Mark interview complete', status: 'interview_completed' }, { label: 'Reject', status: 'rejected' }],
   interview_completed: [{ label: 'Make offer', action: 'offer' }, { label: 'Reject', status: 'rejected' }],
 };
 
@@ -23,9 +25,9 @@ export default function JobApplicantsPage() {
   const { jobId } = useParams();
   const [page, setPage] = useState(1);
   const { data, isLoading } = useGetApplicationsForJobQuery({ jobId, page, limit: 10 });
-  const [rankApplications, { isLoading: isRanking }] = useRankApplicationsMutation();
-  const [updateStatus] = useUpdateApplicationStatusMutation();
-  const [issueOffer, { isLoading: isOffering }] = useIssueOfferMutation();
+  const [rankApplications, { isLoading: isRanking, error: rankError }] = useRankApplicationsMutation();
+  const [updateStatus, { isLoading: isUpdating, error: statusError }] = useUpdateApplicationStatusMutation();
+  const [issueOffer, { isLoading: isOffering, error: offerError }] = useIssueOfferMutation();
 
   const [interviewTarget, setInterviewTarget] = useState(null);
   const [offerTarget, setOfferTarget] = useState(null);
@@ -34,14 +36,18 @@ export default function JobApplicantsPage() {
 
   const handleOffer = async (e) => {
     e.preventDefault();
-    await issueOffer({ applicationId: offerTarget._id, salary: Number(salary), joiningDate }).unwrap();
-    setOfferTarget(null);
-    setSalary('');
-    setJoiningDate('');
+    try {
+      await issueOffer({ applicationId: offerTarget._id, salary: Number(salary), joiningDate }).unwrap();
+      setOfferTarget(null);
+      setSalary('');
+      setJoiningDate('');
+    } catch {
+      // Mutation error is rendered above the applicants list.
+    }
   };
 
   const columns = [
-    { key: 'studentId', label: 'Candidate', render: (row) => row.studentId?.rollNumber || row.studentId },
+    { key: 'studentId', label: 'Candidate', render: (row) => `${row.studentId?.user?.firstName || ''} ${row.studentId?.user?.lastName || ''}`.trim() || row.studentId?.rollNumber || 'Candidate' },
     {
       key: 'aiRankScore',
       label: 'AI Match',
@@ -62,17 +68,18 @@ export default function JobApplicantsPage() {
         <div className="flex gap-2">
           {(NEXT_ACTIONS[row.status] || []).map((action) =>
             action.action === 'interview' ? (
-              <Button key="interview" variant="outline" onClick={() => setInterviewTarget(row)}>
+              <Button key="interview" variant="outline" disabled={isUpdating} onClick={() => setInterviewTarget(row)}>
                 {action.label}
               </Button>
             ) : action.action === 'offer' ? (
-              <Button key="offer" variant="accent" onClick={() => setOfferTarget(row)}>
+              <Button key="offer" variant="accent" disabled={isOffering} onClick={() => setOfferTarget(row)}>
                 {action.label}
               </Button>
             ) : (
               <Button
                 key={action.status}
                 variant={action.status === 'rejected' ? 'ghost' : 'outline'}
+                                disabled={isUpdating}
                 onClick={() => updateStatus({ applicationId: row._id, status: action.status })}
               >
                 {action.label}
@@ -92,6 +99,8 @@ export default function JobApplicantsPage() {
           <Sparkles size={16} /> {isRanking ? 'Ranking…' : 'Rank with AI'}
         </Button>
       </div>
+
+      {(rankError || statusError || offerError) && <p role="alert" className="mb-3 text-sm text-red-600">{rankError?.data?.message || statusError?.data?.message || offerError?.data?.message || 'The recruitment action failed. Retry.'}</p>}
 
       <DataTable columns={columns} rows={data?.items || []} meta={data?.meta} onPageChange={setPage} isLoading={isLoading} />
 

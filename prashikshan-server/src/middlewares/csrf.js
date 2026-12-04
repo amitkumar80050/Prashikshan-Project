@@ -28,11 +28,23 @@ function issueCsrfToken(req, res, next) {
   next();
 }
 
+const REFRESH_COOKIE_NAME = 'refreshToken';
+
 function verifyCsrfToken(req, res, next) {
+  // If the request explicitly sends the refresh token in the body (e.g. mobile/localStorage client),
+  // CSRF via ambient cookie credentials does not apply.
+  if (req.body && req.body.refreshToken) {
+    return next();
+  }
+
   const cookieToken = req.cookies?.[CSRF_COOKIE_NAME];
   const headerToken = req.headers[CSRF_HEADER_NAME];
 
   if (!cookieToken || !headerToken || cookieToken !== headerToken) {
+    // If there is no refresh token cookie either, the request simply has no credentials
+    if (!req.cookies?.[REFRESH_COOKIE_NAME]) {
+      return next(ApiError.unauthorized('No session or refresh token found'));
+    }
     return next(ApiError.forbidden('CSRF token missing or invalid'));
   }
   return next();
