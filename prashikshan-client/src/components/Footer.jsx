@@ -5,8 +5,8 @@ const APP_VERSION = '1.0.0';
 
 const SOCIAL_LINKS = [
   { label: 'GitHub', href: 'https://github.com', icon: Github },
-  { label: 'LinkedIn', href: 'https://linkedin.com', icon: Linkedin },
-  { label: 'Twitter', href: 'https://twitter.com', icon: Twitter },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/amit-kumar-a12137335?utm_source=share_via&utm_content=profile&utm_medium=member_android', icon: Linkedin },
+  { label: 'X', href: 'https://x.com/AmitKum34193662', icon: Twitter },
 ];
 
 export default function Footer() {

@@ -46,7 +46,7 @@ export default function ContactPage() {
                 <MapPin className="text-primary-600 shrink-0 mt-0.5" size={18} />
                 <div>
                   <strong className="block text-ink-900 dark:text-white font-semibold">Headquarters</strong>
-                  Prashikshan National Digital Tower, Curzon Road, New Delhi 110001, India
+                  Prashikshan National Digital Tower, Bakshi Ka Talab, Lucknow, Uttar Pradesh - 226201, India
                 </div>
               </div>
 
@@ -54,15 +54,15 @@ export default function ContactPage() {
                 <Mail className="text-primary-600 shrink-0" size={18} />
                 <div>
                   <strong className="block text-ink-900 dark:text-white font-semibold">Support Desk</strong>
-                  support@prashikshan.gov.in
+                  amityadav50800@gmail.com
                 </div>
               </div>
 
               <div className="flex items-center gap-3">
                 <Phone className="text-primary-600 shrink-0" size={18} />
                 <div>
-                  <strong className="block text-ink-900 dark:text-white font-semibold">Toll-Free Helpline</strong>
-                  1800-112-2334 (Mon – Fri, 9:00 AM – 6:00 PM IST)
+                  <strong className="block text-ink-900 dark:text-white font-semibold">contact Helpline</strong>
+                  +91 9169137366 (Mon – Fri, 9:00 AM – 6:00 PM IST)
                 </div>
               </div>
             </div>
