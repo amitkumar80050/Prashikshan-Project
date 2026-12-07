@@ -19,8 +19,24 @@ const path = require('path');
 const app = express();
 
 // --- Security & parsing (order matters) ---
+const corsOptions = {
+  origin(origin, callback) {
+    if (!origin) return callback(null, true);
+    const normalized = origin.replace(/\/+$/, '');
+    if (
+      env.allowedOrigins.includes(normalized) ||
+      /^https:\/\/prashikshan-project[a-z0-9-]*\.vercel\.app$/i.test(normalized)
+    ) {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS blocked for origin: ${origin}`));
+  },
+  credentials: true,
+};
+
 applySecurity(app);
-app.use(cors({ origin: env.clientUrl, credentials: true }));
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 app.use('/uploads', express.static(path.join(__dirname, '../public/uploads')));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));

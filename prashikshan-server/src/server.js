@@ -13,7 +13,7 @@ async function bootstrap() {
 
   const server = http.createServer(app);
   const io = new Server(server, {
-    cors: { origin: env.clientUrl, credentials: true },
+    cors: { origin: env.allowedOrigins, credentials: true },
   });
 
   initSockets(io);

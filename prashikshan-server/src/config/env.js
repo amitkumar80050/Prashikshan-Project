@@ -14,11 +14,33 @@ if (missing.length && process.env.NODE_ENV !== 'test') {
   process.exit(1);
 }
 
+function normalizeOrigin(raw) {
+  const trimmed = String(raw || '').trim().replace(/\/+$/, '');
+  if (!trimmed) return null;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(trimmed)) return `http://${trimmed}`;
+  return `https://${trimmed}`;
+}
+
+const rawClientUrls = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map(normalizeOrigin)
+  .filter(Boolean);
+
+const defaultOrigins = [
+  'https://prashikshan-project.vercel.app',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+];
+
+const allowedOrigins = Array.from(new Set([...rawClientUrls, ...defaultOrigins]));
+
 module.exports = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: parseInt(process.env.PORT, 10) || 5000,
   apiVersion: process.env.API_VERSION || 'v1',
-  clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  clientUrl: rawClientUrls[0] || 'http://localhost:5173',
+  allowedOrigins,
 
   mongoUri: process.env.MONGO_URI,
   libreTranslateUrl: (process.env.LIBRETRANSLATE_URL || 'https://libretranslate.com').replace(/\/+$/, ''),
