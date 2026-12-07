@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { API_BASE_URL, apiUrl } from '../config/apiConfig';
 
 /**
  * Shared axios instance. RTK Query's fetchBaseQuery is used for most
@@ -7,7 +8,7 @@ import axios from 'axios';
  * same auth/refresh behavior.
  */
 const axiosInstance = axios.create({
-  baseURL: '/api/v1',
+  baseURL: API_BASE_URL,
   withCredentials: true,
 });
 
@@ -48,7 +49,7 @@ axiosInstance.interceptors.response.use(
 
       try {
         const refreshToken = localStorage.getItem('refreshToken');
-        const { data } = await axios.post('/api/v1/auth/refresh-token', { refreshToken });
+        const { data } = await axios.post(apiUrl('/auth/refresh-token'), { refreshToken }, { withCredentials: true });
         const newAccessToken = data.data.accessToken;
 
         localStorage.setItem('accessToken', newAccessToken);

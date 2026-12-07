@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Download, Loader2, Printer, AlertCircle } from 'lucide-react';
+import { apiUrl } from '../../../config/apiConfig';
 
 export default function PDFExportButton({
   certificateId,
@@ -17,7 +18,7 @@ export default function PDFExportButton({
     setError(null);
 
     try {
-      const response = await fetch(`/api/v1/certificates/${certificateId}/download`, {
+      const response = await fetch(apiUrl(`/certificates/${certificateId}/download`), {
         headers: {
           Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
         },

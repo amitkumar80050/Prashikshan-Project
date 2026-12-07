@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Download, FileSpreadsheet, FileJson, Loader2, Check } from 'lucide-react';
+import { apiUrl } from '../../../config/apiConfig';
 
 export default function ExportButton({
   type = 'placements',
@@ -26,7 +27,7 @@ export default function ExportButton({
       });
 
       const token = localStorage.getItem('accessToken');
-      const response = await fetch(`/api/v1/analytics/export?${params.toString()}`, {
+      const response = await fetch(apiUrl(`/analytics/export?${params.toString()}`), {
         method: 'GET',
         headers: {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),

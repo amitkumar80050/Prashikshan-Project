@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Award, Download, Search } from 'lucide-react';
 import { useGetCourseCertificatesQuery, useGetMyCoursesQuery, useLazyVerifyCertificateQuery } from './trainerApi';
 import Button from '../../components/Button';
+import { apiUrl } from '../../config/apiConfig';
 
 export default function CertificatesPage() {
   const [certificateNumber, setCertificateNumber] = useState('');
@@ -44,7 +45,7 @@ export default function CertificatesPage() {
                 <p className="text-ink-500">{certificate.certificateNumber} · Issued {new Date(certificate.issuedAt).toLocaleDateString()}</p>
               </div>
               <a className="font-medium text-ink-700 underline dark:text-ink-200"
-                href={`/api/v1/training-certificates/verify/${encodeURIComponent(certificate.certificateNumber)}`} target="_blank" rel="noreferrer">
+                href={apiUrl(`/training-certificates/verify/${encodeURIComponent(certificate.certificateNumber)}`)} target="_blank" rel="noreferrer">
                 Verification record
               </a>
               {certificate.pdfUrl && (

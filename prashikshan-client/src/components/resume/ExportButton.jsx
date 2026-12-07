@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 import { Download } from 'lucide-react';
 import { selectAccessToken } from '../../features/auth/authSlice';
 import Button from '../Button';
+import { apiUrl } from '../../config/apiConfig';
 
 export default function ExportButton({ resumeId, fileNameHint = 'Student_Resume.pdf', onError }) {
   const [downloading, setDownloading] = useState(false);
@@ -17,7 +18,7 @@ export default function ExportButton({ resumeId, fileNameHint = 'Student_Resume.
       if (token && token !== 'undefined' && token !== 'null') {
         headers.Authorization = `Bearer ${token}`;
       }
-      const res = await fetch(`/api/v1/resumes/${resumeId}/export`, {
+      const res = await fetch(apiUrl(`/resumes/${resumeId}/export`), {
         method: 'POST',
         credentials: 'include',
         headers,

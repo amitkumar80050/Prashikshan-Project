@@ -1,4 +1,5 @@
 import { io } from 'socket.io-client';
+import { SOCKET_BASE_URL } from '../config/apiConfig';
 
 let socket = null;
 
@@ -12,7 +13,7 @@ export function getSocket() {
   if (socket) return socket;
 
   const token = localStorage.getItem('accessToken');
-  socket = io('/', {
+  socket = io(SOCKET_BASE_URL, {
     path: '/socket.io',
     auth: { token },
     autoConnect: true,

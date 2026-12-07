@@ -1,6 +1,7 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { Mutex } from 'async-mutex';
 import { setCredentials, logout } from '../../features/auth/authSlice';
+import { API_BASE_URL } from '../../config/apiConfig';
 
 // Prevents multiple simultaneous refresh calls if several queries 401 at once
 const mutex = new Mutex();
@@ -27,7 +28,7 @@ function accessTokenExpiresSoon() {
 }
 
 const rawBaseQuery = fetchBaseQuery({
-  baseUrl: '/api/v1',
+  baseUrl: API_BASE_URL,
   credentials: 'include', // send the httpOnly refresh cookie
   prepareHeaders: (headers) => {
     const token = localStorage.getItem('accessToken');

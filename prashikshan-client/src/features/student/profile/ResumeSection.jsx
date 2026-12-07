@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { FileText, Upload } from 'lucide-react';
 import { useUploadResumeMutation } from '../studentApi';
+import { apiUrl } from '../../../config/apiConfig';
 
 export default function ResumeSection({ resume }) {
   const [uploadResume, { isLoading }] = useUploadResumeMutation();
@@ -10,7 +11,7 @@ export default function ResumeSection({ resume }) {
   const downloadResume = async () => {
     setError('');
     try {
-      const response = await fetch('/api/v1/students/me/resume', {
+      const response = await fetch(apiUrl('/students/me/resume'), {
         headers: { authorization: `Bearer ${localStorage.getItem('accessToken') || ''}` },
         credentials: 'include',
       });
