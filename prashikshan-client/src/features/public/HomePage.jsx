@@ -408,7 +408,53 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 5. Testimonials */}
+      {/* 5. Founder Spotlight */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-sm dark:border-ink-800 dark:bg-ink-900">
+          <div className="grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-[320px_1fr] lg:gap-12">
+            <div className="relative mx-auto w-full max-w-[300px] overflow-hidden rounded-2xl border border-primary-200/70 bg-gradient-to-br from-primary-950 via-ink-900 to-indigo-950 p-1.5 shadow-lg dark:border-primary-800/60">
+              <img
+                src="/images/founder-amit-kumar.jpg"
+                alt="Amit Kumar, Founder of Prashikshan"
+                className="aspect-[4/5] w-full rounded-xl object-cover object-top"
+              />
+            </div>
+
+            <div className="space-y-4">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-700 dark:bg-primary-950/60 dark:text-primary-300">
+                <Sparkles size={13} /> Leadership & Vision
+              </span>
+              <div>
+                <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink-900 sm:text-3xl dark:text-white">
+                  Amit Kumar
+                </h2>
+                <p className="mt-1 text-sm font-semibold text-primary-600 dark:text-primary-400">
+                  Founder, Prashikshan
+                </p>
+              </div>
+              <p className="text-sm leading-relaxed text-ink-600 sm:text-base dark:text-ink-300">
+                “Prashikshan was built to ensure every student, regardless of campus or city, has transparent access to verified internships, structured mentorship, real-world industry projects, and credible placement pathways.”
+              </p>
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <Link
+                  to="/about"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-ink-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-primary-600 dark:bg-white dark:text-ink-900 dark:hover:bg-primary-400"
+                >
+                  Our Mission <ArrowRight size={14} />
+                </Link>
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-ink-200 px-4 py-2 text-xs font-semibold text-ink-700 transition hover:bg-ink-50 dark:border-ink-700 dark:text-ink-200 dark:hover:bg-ink-800"
+                >
+                  Connect with Team
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Testimonials */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="text-center">
           <h2 className="font-display text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl dark:text-white">
