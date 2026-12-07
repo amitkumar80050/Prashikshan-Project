@@ -1,5 +1,5 @@
 const gamificationService = require('./gamification.service');
-const ApiResponse = require('../../shared/ApiResponse');
+const ApiResponse = require('../../shared/apiResponse');
 
 exports.getProfile = async (req, res, next) => {
   try {

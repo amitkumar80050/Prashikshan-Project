@@ -1,5 +1,5 @@
 const forumService = require('./forum.service');
-const ApiResponse = require('../../shared/ApiResponse');
+const ApiResponse = require('../../shared/apiResponse');
 
 // -------------------------------------------------------------
 // Questions

@@ -1,5 +1,5 @@
 const catchAsync = require('../../shared/catchAsync');
-const ApiResponse = require('../../shared/ApiResponse');
+const ApiResponse = require('../../shared/apiResponse');
 const searchService = require('./search.service');
 
 exports.search = catchAsync(async (req, res) => {
