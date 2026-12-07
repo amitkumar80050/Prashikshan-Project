@@ -20,7 +20,7 @@ async function bootstrap() {
   require('./utils/socketEmitter').setIo(io);
   app.set('io', io); // accessible in controllers via req.app.get('io')
 
-  server.listen(env.port, () => {
+  server.listen(env.port, '0.0.0.0', () => {
     logger.info(`Prashikshan API running on port ${env.port} [${env.nodeEnv}]`);
   });
 
